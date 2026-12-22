@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>洗地毯小游戏</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #eef2f6;
+    color: #1f2937;
+    user-select: none;
+  }
+  #app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  #topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    margin-bottom: 12px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .stat .label {
+    color: #64748b;
+  }
+  .stat .value {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  #canvasWrap {
+    position: relative;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 10px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  #gameCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    touch-action: none;
+    cursor: crosshair;
+    background: #f8fafc;
+  }
+  #toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-right: 10px;
+    border-right: 1px solid #e2e8f0;
+  }
+  .group:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+  .group-title {
+    font-size: 13px;
+    color: #64748b;
+    margin-right: 2px;
+  }
+  button {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+  }
+  button:hover {
+    background: #eef2ff;
+    border-color: #93c5fd;
+  }
+  button:active {
+    transform: translateY(1px);
+  }
+  button.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+  button.control {
+    background: #ffffff;
+  }
+  #toast {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.82);
+    color: #ffffff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 5;
+  }
+  #toast.show {
+    opacity: 1;
+  }
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  #modal.hidden {
+    display: none;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 460px;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 24px 22px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-box h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    color: #0f172a;
+  }
+  #modalBody {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #475569;
+    margin-bottom: 18px;
+  }
+  #modalBtn {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    font-size: 15px;
+    padding: 10px 22px;
+    border-radius: 12px;
+  }
+  #modalBtn:hover {
+    background: #1d4ed8;
+  }
+  @media (max-width: 640px) {
+    #app { padding: 8px; }
+    .stat { font-size: 12px; }
+    button { padding: 7px 9px; font-size: 12px; }
+    .group { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="stat"><span class="label">关卡</span><span class="value" id="levelVal">1</span></div>
+    <div class="stat"><span class="label">时间</span><span class="value" id="timeVal">0s</span></div>
+    <div class="stat"><span class="label">清洁度</span><span class="value" id="cleanVal">0%</span></div>
+    <div class="stat"><span class="label">泡沫残留</span><span class="value" id="foamVal">0%</span></div>
+    <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">0</span></div>
+    <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">刷子</span></div>
+    <div class="stat"><span class="label">清洗剂</span><span class="value" id="cleanerVal">中性清洁剂</span></div>
+  </div>
+
+  <div id="canvasWrap">
+    <canvas id="gameCanvas" width="800" height="500"></canvas>
+    <div id="toast"></div>
+  </div>
+
+  <div id="toolbar">
+    <div class="group">
+      <span class="group-title">工具</span>
+      <button id="btnBrush" class="active">1 刷子</button>
+      <button id="btnWater">2 高压水枪</button>
+      <button id="btnSpray">3 清洗剂喷壶</button>
+    </div>
+    <div class="group">
+      <span class="group-title">清洗剂</span>
+      <button id="btnNeutral">中性(0)</button>
+      <button id="btnDegreaser">去油(0)</button>
+      <button id="btnMold">除霉(0)</button>
+    </div>
+    <div class="group">
+      <span class="group-title">控制</span>
+      <button id="btnPause" class="control">暂停</button>
+      <button id="btnRestart" class="control">重新开始</button>
+      <button id="btnMute" class="control">声音:开</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="hidden">
+  <div class="modal-box">
+    <h2 id="modalTitle">标题</h2>
+    <div id="modalBody"></div>
+    <button id="modalBtn">开始</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const CARPET = { x: 40, y: 60, w: 720, h: 380 };
+
+  const levelVal = document.getElementById('levelVal');
+  const timeVal = document.getElementById('timeVal');
+  const cleanVal = document.getElementById('cleanVal');
+  const foamVal = document.getElementById('foamVal');
+  const waterVal = document.getElementById('waterVal');
+  const toolVal = document.getElementById('toolVal');
+  const cleanerVal = document.getElementById('cleanerVal');
+
+  const btnBrush = document.getElementById('btnBrush');
+  const btnWater = document.getElementById('btnWater');
+  const btnSpray = document.getElementById('btnSpray');
+  const btnNeutral = document.getElementById('btnNeutral');
+  const btnDegreaser = document.getElementById('btnDegreaser');
+  const btnMold = document.getElementById('btnMold');
+  const btnPause = document.getElementById('btnPause');
+  const btnRestart = document.getElementById('btnRestart');
+  const btnMute = document.getElementById('btnMute');
+
+  const modal = document.getElementById('modal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalBtn = document.getElementById('modalBtn');
+  const toast = document.getElementById('toast');
+
+  const toolNames = {
+    brush: '刷子',
+    water: '高压水枪',
+    spray: '清洗剂喷壶'
+  };
+  const cleanerNames = {
+    neutral: '中性清洁剂',
+    degreaser: '去油清洁剂',
+    mold: '除霉清洁剂'
+  };
+  const stainColors = {
+    mud: '#6b4f2a',
+    dust: '#8a8a8a',
+    stain: '#8e3b5a',
+    oil: '#3b2f1e',
+    footprint: '#5a5a5a',
+    mold: '#2f5d3a'
+  };
+  const cleanerColors = {
+    neutral: '#8fd3a8',
+    degreaser: '#f2c14e',
+    mold: '#7fd1c8'
+  };
+
+  const levelConfigs = [
+    {
+      time: 95,
+      stainCount: 10,
+      types: ['mud', 'dust', 'stain', 'mud', 'dust'],
+      supplies: { neutral: 100, degreaser: 40, mold: 20 },
+      water: 400,
+      target: 95,
+      hint: '先选清洗剂喷壶，喷洒污渍使其软化，再用刷子刷洗。'
+    },
+    {
+      time: 85,
+      stainCount: 16,
+      types: ['stain', 'oil', 'footprint', 'dust', 'oil', 'footprint', 'stain'],
+      supplies: { neutral: 90, degreaser: 85, mold: 35 },
+      water: 380,
+      target: 95,
+      hint: '油渍和脚印用去油清洁剂效果更好。泡沫太多时用水枪冲洗。'
+    },
+    {
+      time: 80,
+      stainCount: 22,
+      types: ['mold', 'mold', 'oil', 'footprint', 'mud', 'stain', 'mold'],
+      supplies: { neutral: 80, degreaser: 90, mold: 80 },
+      water: 360,
+      target: 95,
+      hint: '霉斑需要除霉清洁剂。清洗剂有限，注意节省并冲掉泡沫。'
+    }
+  ];
+
+  let state = 'modal';
+  let levelIndex = 0;
+  let currentConfig = null;
+  let timeLeft = 0;
+  let totalTime = 0;
+  let supplies = { neutral: 0, degreaser: 0, mold: 0 };
+  let initialSupplies = { neutral: 0, degreaser: 0, mold: 0 };
+  let water = 0;
+  let initialWater = 0;
+  let foamResidual = 0;
+  let foamSpots = [];
+  let stains = [];
+  let particles = [];
+  let totalWeight = 0;
+  let currentTool = 'brush';
+  let currentCleaner = 'neutral';
+  let pointer = { x: 400, y: 250, down: false, inside: false };
+  let lastTime = performance.now();
+  let muted = false;
+  let audioCtx = null;
+  let foamSpawnTimer = 0;
+  let lastMismatchToast = 0;
+  let toastTimer = null;
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.lineTo(x + w - rr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr);
+    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr);
+    c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  }
+
+  function beep(freq = 600, dur = 0.07, type = 'sine') {
+    if (muted) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = 0.025;
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch (e) {
+      // 忽略音频错误
+    }
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1100);
+  }
+
+  function showModal(title, body, buttonText, onClick) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = body || '';
+    modalBtn.textContent = buttonText;
+    modalBtn.onclick = () => {
+      hideModal();
+      if (onClick) onClick();
+    };
+    modal.classList.remove('hidden');
+  }
+
+  function hideModal() {
+    modal.classList.add('hidden');
+  }
+
+  function matchFactor(type, cleaner) {
+    if (cleaner === 'neutral') {
+      if (type === 'mud' || type === 'dust' || type === 'stain' || type === 'footprint') return 1.0;
+      if (type === 'oil') return 0.35;
+      if (type === 'mold') return 0.4;
+    }
+    if (cleaner === 'degreaser') {
+      if (type === 'oil') return 1.0;
+      if (type === 'footprint') return 0.9;
+      if (type === 'stain') return 0.7;
+      if (type === 'mud' || type === 'dust') return 0.5;
+      if (type === 'mold') return 0.5;
+    }
+    if (cleaner === 'mold') {
+      if (type === 'mold') return 1.0;
+      if (type === 'stain') return 0.5;
+      if (type === 'oil') return 0.3;
+      if (type === 'mud' || type === 'dust' || type === 'footprint') return 0.4;
+    }
+    return 0.4;
+  }
+
+  function createStain(x, y, r, type) {
+    const baseAlpha = type === 'mold' ? 0.95 : 0.75 + Math.random() * 0.2;
+    const blobs = [];
+    const n = 4 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = r * (0.35 + Math.random() * 0.45);
+      const br = r * (0.2 + Math.random() * 0.35);
+      blobs.push({ dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, r: br });
+    }
+    return {
+      x, y, r, type,
+      baseAlpha,
+      alpha: baseAlpha,
+      softness: 0,
+      blobs
+    };
+  }
+
+  function generateStains(cfg) {
+    const arr = [];
+    const margin = 55;
+    for (let i = 0; i < cfg.stainCount; i++) {
+      let placed = false;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const r = 24 + Math.random() * 26;
+        const x = CARPET.x + margin + Math.random() * (CARPET.w - margin * 2);
+        const y = CARPET.y + margin + Math.random() * (CARPET.h - margin * 2);
+        let ok = true;
+        for (const s of arr) {
+          if (Math.hypot(x - s.x, y - s.y) < (r + s.r) * 0.55) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) {
+          const type = cfg.types[Math.floor(Math.random() * cfg.types.length)];
+          arr.push(createStain(x, y, r, type));
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        const r = 22 + Math.random() * 18;
+        const x = CARPET.x + margin + Math.random() * (CARPET.w - margin * 2);
+        const y = CARPET.y + margin + Math.random() * (CARPET.h - margin * 2);
+        const type = cfg.types[Math.floor(Math.random() * cfg.types.length)];
+        arr.push(createStain(x, y, r, type));
+      }
+    }
+    return arr;
+  }
+
+  function computeClean() {
+    if (totalWeight <= 0) return 100;
+    let remaining = 0;
+    for (const s of stains) {
+      if (s.alpha > 0) remaining += s.r * s.r * s.alpha;
+    }
+    const clean = (1 - remaining / totalWeight) * 100;
+    return Math.max(0, Math.min(100, clean));
+  }
+
+  function initLevel(index) {
+    const cfg = levelConfigs[index];
+    currentConfig = cfg;
+    timeLeft = cfg.time;
+    totalTime = cfg.time;
+    supplies = { ...cfg.supplies };
+    initialSupplies = { ...cfg.supplies };
+    water = cfg.water;
+    initialWater = cfg.water;
+    foamResidual = 0;
+    foamSpots = [];
+    particles = [];
+    stains = generateStains(cfg);
+    totalWeight = stains.reduce((sum, s) => sum + s.r * s.r * s.baseAlpha, 0);
+    currentTool = 'brush';
+    currentCleaner = 'neutral';
+    pointer.down = false;
+    pointer.inside = false;
+    foamSpawnTimer = 0;
+    lastMismatchToast = 0;
+    state = 'modal';
+    updateUI();
+    showModal(`第 ${index + 1} 关`, cfg.hint, '开始清洗', () => {
+      state = 'playing';
+      lastTime = performance.now();
+      beep(660);
+    });
+  }
+
+  function updateUI() {
+    if (!currentConfig) return;
+    const clean = computeClean();
+    levelVal.textContent = `${levelIndex + 1}`;
+    timeVal.textContent = `${Math.ceil(timeLeft)}s`;
+    cleanVal.textContent = `${clean.toFixed(1)}% / ${currentConfig.target}%`;
+    foamVal.textContent = `${Math.floor(foamResidual)}%`;
+    waterVal.textContent = `${Math.floor(water)}`;
+    toolVal.textContent = toolNames[currentTool];
+    cleanerVal.textContent = cleanerNames[currentCleaner];
+
+    btnNeutral.textContent = `中性(${Math.floor(supplies.neutral)})`;
+    btnDegreaser.textContent = `去油(${Math.floor(supplies.degreaser)})`;
+    btnMold.textContent = `除霉(${Math.floor(supplies.mold)})`;
+
+    btnBrush.classList.toggle('active', currentTool === 'brush');
+    btnWater.classList.toggle('active', currentTool === 'water');
+    btnSpray.classList.toggle('active', currentTool === 'spray');
+
+    btnNeutral.classList.toggle('active', currentCleaner === 'neutral');
+    btnDegreaser.classList.toggle('active', currentCleaner === 'degreaser');
+    btnMold.classList.toggle('active', currentCleaner === 'mold');
+  }
+
+  function addParticles(x, y, count, color, speed) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: x + (Math.random() - 0.5) * 12,
+        y: y + (Math.random() - 0.5) * 12,
+        vx: (Math.random() - 0.5) * speed,
+        vy: (Math.random() - 0.5) * speed - 12,
+        life: 0.35 + Math.random() * 0.25,
+        maxLife: 0.6,
+        color,
+        size: 2 + Math.random() * 3
+      });
+    }
+    if (particles.length > 360) {
+      particles.splice(0, particles.length - 360);
+    }
+  }
+
+  function applyTool(dt) {
+    if (!pointer.inside) return;
+
+    if (currentTool === 'spray') {
+      const cleaner = currentCleaner;
+      if (supplies[cleaner] <= 0.01) {
+        showToast('清洗剂不足');
+        return;
+      }
+      supplies[cleaner] = Math.max(0, supplies[cleaner] - 12 * dt);
+      const foamRate = cleaner === 'degreaser' ? 9 : (cleaner === 'mold' ? 4 : 3);
+      foamResidual = Math.min(100, foamResidual + foamRate * dt);
+
+      foamSpawnTimer += dt;
+      if (foamSpawnTimer > 0.07 && foamSpots.length < 180) {
+        foamSpawnTimer = 0;
+        foamSpots.push({
+          x: pointer.x + (Math.random() - 0.5) * 30,
+          y: pointer.y + (Math.random() - 0.5) * 30,
+          r: 6 + Math.random() * 12,
+          alpha: 0.5 + Math.random() * 0.3
+        });
+      }
+
+      const sprayRadius = 42;
+      let mismatch = false;
+      for (const st of stains) {
+        if (st.alpha <= 0.02) continue;
+        const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
+        if (dist < st.r + sprayRadius * 0.7) {
+          const m = matchFactor(st.type, cleaner);
+          const inc = dt * 1.1 * m;
+          st.softness = Math.min(1, st.softness + inc);
+          if (m < 0.6) mismatch = true;
+        }
+      }
+      if (mismatch && performance.now() - lastMismatchToast > 1800) {
+        lastMismatchToast = performance.now();
+        showToast('这种清洗剂效果一般');
+      }
+      addParticles(pointer.x, pointer.y, 1, cleanerColors[cleaner], 20);
+    } else if (currentTool === 'brush') {
+      const brushRadius = 34;
+      for (const st of stains) {
+        if (st.alpha <= 0.02) continue;
+        const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
+        if (dist < st.r + brushRadius * 0.5) {
+          const eff = 0.05 + 0.95 * st.softness;
+          st.alpha = Math.max(0, st.alpha - dt * 0.32 * eff);
+          if (st.alpha <= 0.02) st.alpha = 0;
+        }
+      }
+      addParticles(pointer.x, pointer.y, 1, 'rgba(255,255,255,0.85)', 30);
+    } else if (currentTool === 'water') {
+      if (water <= 0.01) {
+        showToast('水量不足');
+        return;
+      }
+      water = Math.max(0, water - 18 * dt);
+      foamResidual = Math.max(0, foamResidual - 32 * dt);
+
+      for (let i = foamSpots.length - 1; i >= 0; i--) {
+        const f = foamSpots[i];
+        if (Math.hypot(f.x - pointer.x, f.y - pointer.y) < 70) {
+          foamSpots.splice(i, 1);
+        }
+      }
+
+      const waterRadius = 60;
+      for (const st of stains) {
+        if (st.alpha <= 0.02) continue;
+        const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
+        if (dist < st.r + waterRadius * 0.6) {
+          const eff = 0.06 + 0.94 * st.softness;
+          st.alpha = Math.max(0, st.alpha - dt * 0.48 * eff);
+          if (st.alpha <= 0.02) st.alpha = 0;
+        }
+      }
+      addParticles(pointer.x, pointer.y, 2, 'rgba(120,190,255,0.9)', 45);
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 18 * dt;
+    }
+  }
+
+  function levelComplete() {
+    state = 'levelComplete';
+    const clean = computeClean();
+    const timeRatio = totalTime > 0 ? timeLeft / totalTime : 0;
+    const initTotal = initialSupplies.neutral + initialSupplies.degreaser + initialSupplies.mold;
+    const leftTotal = supplies.neutral + supplies.degreaser + supplies.mold;
+    const saveRatio = initTotal > 0 ? leftTotal / initTotal : 1;
+    const foamScore = Math.max(0, 100 - foamResidual);
+    const score = Math.round(
+      clean * 0.6 +
+      timeRatio * 100 * 0.25 +
+      saveRatio * 100 * 0.1 +
+      foamScore * 0.05
+    );
+    let grade = 'C';
+    if (score >= 90) grade = 'S';
+    else if (score >= 80) grade = 'A';
+    else if (score >= 70) grade = 'B';
+
+    const body = [
+      `清洁度：${clean.toFixed(1)}%`,
+      `剩余时间：${Math.ceil(timeLeft)} 秒`,
+      `清洗剂剩余：${Math.round(saveRatio * 100)}%`,
+      `泡沫残留：${Math.floor(foamResidual)}%`,
+      `评分：${score}（${grade}）`
+    ].join('<br>');
+
+    if (levelIndex < levelConfigs.length - 1) {
+      showModal(`第 ${levelIndex + 1} 关完成`, body, '下一关', () => {
+        levelIndex++;
+        initLevel(levelIndex);
+      });
+    } else {
+      showModal('全部通关', body, '重新开始', () => {
+        levelIndex = 0;
+        initLevel(0);
+      });
+    }
+    beep(880, 0.12);
+  }
+
+  function gameOver() {
+    state = 'gameOver';
+    const clean = computeClean();
+    const body = `清洁度：${clean.toFixed(1)}%，目标 ${currentConfig.target}%。时间到了。`;
+    showModal('时间到', body, '重新开始', () => {
+      initLevel(levelIndex);
+    });
+    beep(220, 0.18, 'sawtooth');
+  }
+
+  function pauseGame() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    showModal('已暂停', '当前关卡已暂停。', '继续', () => {
+      state = 'playing';
+      lastTime = performance.now();
+    });
+  }
+
+  function togglePause() {
+    if (state === 'playing') {
+      pauseGame();
+    } else if (state === 'paused') {
+      state = 'playing';
+      hideModal();
+      lastTime = performance.now();
+    }
+  }
+
+  function update(dt) {
+    if (state !== 'playing') {
+      updateParticles(dt);
+      return;
+    }
+
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      const clean = computeClean();
+      if (clean >= currentConfig.target) levelComplete();
+      else gameOver();
+      return;
+    }
+
+    if (pointer.down && pointer.inside) {
+      applyTool(dt);
+    }
+
+    for (const st of stains) {
+      if (st.softness > 0) {
+        st.softness = Math.max(0, st.softness - 0.01 * dt);
+      }
+    }
+
+    updateParticles(dt);
+
+    const clean = computeClean();
+    if (clean >= currentConfig.target) {
+      levelComplete();
+      return;
+    }
+
+    updateUI();
+  }
+
+  function drawCarpet() {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.18)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
+    ctx.fillStyle = '#d9c6a5';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
+    ctx.clip();
+
+    for (let x = CARPET.x; x < CARPET.x + CARPET.w; x += 36) {
+      ctx.strokeStyle = 'rgba(120,90,50,0.08)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, CARPET.y);
+      ctx.lineTo(x, CARPET.y + CARPET.h);
+      ctx.stroke();
+    }
+    for (let y = CARPET.y; y < CARPET.y + CARPET.h; y += 44) {
+      ctx.strokeStyle = 'rgba(120,90,50,0.06)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(CARPET.x, y);
+      ctx.lineTo(CARPET.x + CARPET.w, y);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    ctx.save();
+    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
+    ctx.strokeStyle = 'rgba(90,65,35,0.35)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStains() {
+    ctx.save();
+    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
+    ctx.clip();
+
+    for (const st of stains) {
+      if (st.alpha <= 0.01) continue;
+      const color = stainColors[st.type] || '#555555';
+
+      ctx.globalAlpha = st.alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const b of st.blobs) {
+        ctx.beginPath();
+        ctx.arc(st.x + b.dx, st.y + b.dy, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (st.softness > 0.15) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = `rgba(255,255,255,${0.55 * st.softness})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+
+    for (const f of foamSpots) {
+      ctx.globalAlpha = f.alpha;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(f.x + f.r * 0.6, f.y + f.r * 0.2, f.r * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+
+    for (const p of particles) {
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function drawPointer() {
+    if (!pointer.inside || state !== 'playing') return;
+
+    let radius = 34;
+    let color = 'rgba(255,255,255,0.85)';
+    if (currentTool === 'water') {
+      radius = 60;
+      color = 'rgba(80,170,255,0.9)';
+    } else if (currentTool === 'spray') {
+      radius = 42;
+      color = cleanerColors[currentCleaner];
+    }
+
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = pointer.down ? 3 : 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+
+    drawCarpet();
+    drawStains();
+    drawPointer();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    pointer.x = Math.max(0, Math.min(W, x));
+    pointer.y = Math.max(0, Math.min(H, y));
+    pointer.inside =
+      pointer.x >= CARPET.x &&
+      pointer.x <= CARPET.x + CARPET.w &&
+      pointer.y >= CARPET.y &&
+      pointer.y <= CARPET.y + CARPET.h;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    getPointerPos(e);
+    pointer.down = true;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (err) {
+      // 忽略
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    e.preventDefault();
+    getPointerPos(e);
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    e.preventDefault();
+    pointer.down = false;
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    pointer.down = false;
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+  });
+
+  window.addEventListener('pointerup', () => {
+    pointer.down = false;
+  });
+
+  btnBrush.addEventListener('click', () => {
+    currentTool = 'brush';
+    beep(520);
+    updateUI();
+  });
+  btnWater.addEventListener('click', () => {
+    currentTool = 'water';
+    beep(440);
+    updateUI();
+  });
+  btnSpray.addEventListener('click', () => {
+    currentTool = 'spray';
+    beep(620);
+    updateUI();
+  });
+  btnNeutral.addEventListener('click', () => {
+    currentCleaner = 'neutral';
+    beep(600);
+    updateUI();
+  });
+  btnDegreaser.addEventListener('click', () => {
+    currentCleaner = 'degreaser';
+    beep(680);
+    updateUI();
+  });
+  btnMold.addEventListener('click', () => {
+    currentCleaner = 'mold';
+    beep(760);
+    updateUI();
+  });
+
+  btnPause.addEventListener('click', togglePause);
+  btnRestart.addEventListener('click', () => {
+    beep(400);
+    initLevel(levelIndex);
+  });
+  btnMute.addEventListener('click', () => {
+    muted = !muted;
+    btnMute.textContent = muted ? '声音:关' : '声音:开';
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const key = e.key.toLowerCase();
+    if (key === '1') {
+      currentTool = 'brush';
+      updateUI();
+    } else if (key === '2') {
+      currentTool = 'water';
+      updateUI();
+    } else if (key === '3') {
+      currentTool = 'spray';
+      updateUI();
+    } else if (key === 'q') {
+      currentCleaner = 'neutral';
+      updateUI();
+    } else if (key === 'w') {
+      currentCleaner = 'degreaser';
+      updateUI();
+    } else if (key === 'e') {
+      currentCleaner = 'mold';
+      updateUI();
+    } else if (key === 'p' || key === ' ') {
+      e.preventDefault();
+      togglePause();
+    }
+  });
+
+  initLevel(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
