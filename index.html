@@ -2,226 +2,500 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>洗地毯小游戏</title>
 <style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e5ebf3;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --radius: 16px;
+    --shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+  }
   * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
   body {
     margin: 0;
+    min-height: 100vh;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-    background: #eef2f6;
-    color: #1f2937;
+    background:
+      radial-gradient(900px 480px at 8% -12%, rgba(186, 230, 253, 0.55), transparent 62%),
+      radial-gradient(900px 480px at 100% 0%, rgba(221, 214, 254, 0.45), transparent 58%),
+      var(--bg);
+    color: var(--ink);
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
   #app {
     max-width: 1040px;
     margin: 0 auto;
-    padding: 14px;
+    padding: 16px;
   }
   #topbar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 20px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #dbeafe, #eff6ff);
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+    font-size: 22px;
+  }
+  .brand-text h1 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  .brand-sub {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 18px;
-    align-items: center;
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 12px 14px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-    margin-bottom: 12px;
+    justify-content: flex-end;
+    gap: 8px;
   }
   .stat {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
-    font-size: 14px;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border: 1px solid #eef2f7;
+    border-radius: 10px;
+    font-size: 13px;
     white-space: nowrap;
   }
   .stat .label {
-    color: #64748b;
+    font-size: 12px;
+    color: #94a3b8;
   }
-  .stat .value {
+  .stat .value,
+  .progress-head .value {
     font-weight: 700;
-    color: #0f172a;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .value.warn { color: #dc2626; }
+  .value.caution { color: #d97706; }
+  .progress-row {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .progress-head .label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .progress-head .value {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .progress-track {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: #e8eef6;
+  }
+  .progress-track i {
+    display: block;
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #34d399, #0ea5e9);
+    transition: width 0.12s linear;
+  }
+  .progress-track b {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: 95%;
+    width: 2px;
+    border-radius: 2px;
+    background: rgba(15, 23, 42, 0.45);
+    transform: translateX(-1px);
+    pointer-events: none;
   }
   #canvasWrap {
     position: relative;
-    background: #ffffff;
-    border-radius: 14px;
     padding: 10px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    background: var(--surface);
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
   }
   #gameCanvas {
+    display: block;
     width: 100%;
     height: auto;
-    display: block;
-    border-radius: 10px;
+    aspect-ratio: 8 / 5;
+    border-radius: 12px;
+    background: #eef2f7;
     touch-action: none;
     cursor: crosshair;
-    background: #f8fafc;
+  }
+  #toast {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translate(-50%, -8px);
+    z-index: 5;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.86);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
   #toolbar {
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid rgba(15, 23, 42, 0.05);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 12px;
-    background: #ffffff;
-    border-radius: 14px;
-    padding: 12px;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    align-items: center;
+    gap: 10px 16px;
   }
   .group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding-right: 10px;
-    border-right: 1px solid #e2e8f0;
+    padding-right: 16px;
+    border-right: 1px solid var(--line);
   }
   .group:last-child {
-    border-right: none;
     padding-right: 0;
+    border-right: none;
   }
   .group-title {
-    font-size: 13px;
-    color: #64748b;
-    margin-right: 2px;
+    font-size: 12px;
+    color: #94a3b8;
+    letter-spacing: 0.04em;
+  }
+  .hint {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    line-height: 1.6;
+    color: #94a3b8;
   }
   button {
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid #d5deea;
+    border-radius: 11px;
+    background: #ffffff;
     color: #1e293b;
-    border-radius: 10px;
-    padding: 8px 11px;
-    font-size: 13px;
-    cursor: pointer;
     font-family: inherit;
-    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.05s;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.05s;
   }
   button:hover {
-    background: #eef2ff;
+    background: #f1f7ff;
     border-color: #93c5fd;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
   button:active {
     transform: translateY(1px);
   }
   button.active {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: var(--primary);
+    border-color: var(--primary);
     color: #ffffff;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
   }
   button.control {
     background: #ffffff;
   }
-  #toast {
-    position: absolute;
-    top: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.82);
-    color: #ffffff;
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-    z-index: 5;
+  #btnNeutral::before,
+  #btnDegreaser::before,
+  #btnMold::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot, #94a3b8);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
   }
-  #toast.show {
-    opacity: 1;
-  }
+  #btnNeutral { --dot: #4ade80; }
+  #btnDegreaser { --dot: #fbbf24; }
+  #btnMold { --dot: #2dd4bf; }
   #modal {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.55);
+    z-index: 20;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 20;
     padding: 16px;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   #modal.hidden {
     display: none;
   }
+  #modal:not(.hidden) {
+    animation: fade-in 0.16s ease-out;
+  }
+  #modal:not(.hidden) .modal-box {
+    animation: pop-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
   .modal-box {
     width: 100%;
     max-width: 460px;
-    background: #ffffff;
-    border-radius: 18px;
     padding: 24px 22px;
+    background: #ffffff;
+    border-radius: 22px;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
   }
   .modal-box h2 {
     margin: 0 0 12px;
     font-size: 22px;
-    color: #0f172a;
+    color: var(--ink);
   }
   #modalBody {
+    margin-bottom: 18px;
     font-size: 14px;
     line-height: 1.8;
     color: #475569;
-    margin-bottom: 18px;
+  }
+  .modal-hint {
+    margin: 0 0 12px;
+  }
+  .modal-meta {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
   }
   #modalBtn {
-    background: #2563eb;
-    border-color: #2563eb;
+    width: 100%;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: var(--primary);
+    border-color: var(--primary);
     color: #ffffff;
     font-size: 15px;
-    padding: 10px 22px;
-    border-radius: 12px;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
   }
   #modalBtn:hover {
-    background: #1d4ed8;
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
   }
-  @media (max-width: 640px) {
-    #app { padding: 8px; }
-    .stat { font-size: 12px; }
-    button { padding: 7px 9px; font-size: 12px; }
-    .group { gap: 6px; }
+  .result {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    text-align: left;
+  }
+  .grade {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .grade-S {
+    background: linear-gradient(135deg, #fde68a, #f59e0b);
+    color: #7c2d12;
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+  }
+  .grade-A {
+    background: linear-gradient(135deg, #bbf7d0, #22c55e);
+    color: #14532d;
+    box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+  }
+  .grade-B {
+    background: linear-gradient(135deg, #bae6fd, #0ea5e9);
+    color: #0c4a6e;
+    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
+  }
+  .grade-C {
+    background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+    color: #334155;
+  }
+  .result-list {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 13px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .result-row:last-child {
+    border-bottom: none;
+  }
+  .result-row span {
+    color: var(--muted);
+  }
+  .result-row b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (max-width: 760px) {
+    #app { padding: 10px; }
+    #topbar { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+    .stats { justify-content: flex-start; }
+    .group { padding-right: 0; border-right: none; }
+    .controls { gap: 10px; }
+    button { padding: 8px 10px; font-size: 12px; }
+    .stat { padding: 5px 8px; font-size: 12px; }
+  }
+  @media (max-width: 420px) {
+    .result { flex-direction: column; gap: 12px; text-align: center; }
+    .result-list { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
   }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="topbar">
-    <div class="stat"><span class="label">关卡</span><span class="value" id="levelVal">1</span></div>
-    <div class="stat"><span class="label">时间</span><span class="value" id="timeVal">0s</span></div>
-    <div class="stat"><span class="label">清洁度</span><span class="value" id="cleanVal">0%</span></div>
-    <div class="stat"><span class="label">泡沫残留</span><span class="value" id="foamVal">0%</span></div>
-    <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">0</span></div>
-    <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">刷子</span></div>
-    <div class="stat"><span class="label">清洗剂</span><span class="value" id="cleanerVal">中性清洁剂</span></div>
-  </div>
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🧽</div>
+      <div class="brand-text">
+        <h1>洗地毯</h1>
+        <div class="brand-sub">第 <span id="levelVal">1</span> 关</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">时间</span><span class="value" id="timeVal">0s</span></div>
+      <div class="stat"><span class="label">泡沫残留</span><span class="value" id="foamVal">0%</span></div>
+      <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">0</span></div>
+      <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">刷子</span></div>
+      <div class="stat"><span class="label">清洗剂</span><span class="value" id="cleanerVal">中性清洁剂</span></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress-head">
+        <span class="label">清洁进度</span>
+        <span class="value" id="cleanVal">0%</span>
+      </div>
+      <div class="progress-track">
+        <i id="cleanBar"></i>
+        <b id="cleanTarget" title="目标清洁度"></b>
+      </div>
+    </div>
+  </header>
 
-  <div id="canvasWrap">
-    <canvas id="gameCanvas" width="800" height="500"></canvas>
-    <div id="toast"></div>
-  </div>
+  <main id="canvasWrap">
+    <canvas id="gameCanvas" width="800" height="500" aria-label="地毯清洗区域"></canvas>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
 
-  <div id="toolbar">
-    <div class="group">
-      <span class="group-title">工具</span>
-      <button id="btnBrush" class="active">1 刷子</button>
-      <button id="btnWater">2 高压水枪</button>
-      <button id="btnSpray">3 清洗剂喷壶</button>
+  <section id="toolbar" aria-label="工具栏">
+    <div class="controls">
+      <div class="group">
+        <span class="group-title">工具</span>
+        <button id="btnBrush" class="active" title="快捷键 1">1 刷子</button>
+        <button id="btnWater" title="快捷键 2">2 高压水枪</button>
+        <button id="btnSpray" title="快捷键 3">3 清洗剂喷壶</button>
+      </div>
+      <div class="group">
+        <span class="group-title">清洗剂</span>
+        <button id="btnNeutral" title="快捷键 Q">中性(0)</button>
+        <button id="btnDegreaser" title="快捷键 W">去油(0)</button>
+        <button id="btnMold" title="快捷键 E">除霉(0)</button>
+      </div>
+      <div class="group">
+        <span class="group-title">控制</span>
+        <button id="btnPause" class="control" title="快捷键 空格">暂停</button>
+        <button id="btnRestart" class="control">重新开始</button>
+        <button id="btnMute" class="control" aria-pressed="false">声音:开</button>
+      </div>
     </div>
-    <div class="group">
-      <span class="group-title">清洗剂</span>
-      <button id="btnNeutral">中性(0)</button>
-      <button id="btnDegreaser">去油(0)</button>
-      <button id="btnMold">除霉(0)</button>
-    </div>
-    <div class="group">
-      <span class="group-title">控制</span>
-      <button id="btnPause" class="control">暂停</button>
-      <button id="btnRestart" class="control">重新开始</button>
-      <button id="btnMute" class="control">声音:开</button>
-    </div>
-  </div>
+    <div class="hint">按住画布拖动清洗 · 1 / 2 / 3 切换工具 · Q / W / E 切换清洁剂 · 空格暂停</div>
+  </section>
 </div>
 
-<div id="modal" class="hidden">
+<div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <h2 id="modalTitle">标题</h2>
     <div id="modalBody"></div>
@@ -231,12 +505,15 @@
 
 <script>
 (() => {
+  'use strict';
+
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
-
+  const W = 800;
+  const H = 500;
   const CARPET = { x: 40, y: 60, w: 720, h: 380 };
+  const TAU = Math.PI * 2;
+  const MAX_PARTICLES = 360;
 
   const levelVal = document.getElementById('levelVal');
   const timeVal = document.getElementById('timeVal');
@@ -245,6 +522,8 @@
   const waterVal = document.getElementById('waterVal');
   const toolVal = document.getElementById('toolVal');
   const cleanerVal = document.getElementById('cleanerVal');
+  const cleanBar = document.getElementById('cleanBar');
+  const cleanTarget = document.getElementById('cleanTarget');
 
   const btnBrush = document.getElementById('btnBrush');
   const btnWater = document.getElementById('btnWater');
@@ -285,6 +564,10 @@
     degreaser: '#f2c14e',
     mold: '#7fd1c8'
   };
+  const toolFreqs = { brush: 520, water: 440, spray: 620 };
+  const cleanerFreqs = { neutral: 600, degreaser: 680, mold: 760 };
+  const toolButtons = { brush: btnBrush, water: btnWater, spray: btnSpray };
+  const cleanerButtons = { neutral: btnNeutral, degreaser: btnDegreaser, mold: btnMold };
 
   const levelConfigs = [
     {
@@ -324,7 +607,6 @@
   let supplies = { neutral: 0, degreaser: 0, mold: 0 };
   let initialSupplies = { neutral: 0, degreaser: 0, mold: 0 };
   let water = 0;
-  let initialWater = 0;
   let foamResidual = 0;
   let foamSpots = [];
   let stains = [];
@@ -339,6 +621,15 @@
   let foamSpawnTimer = 0;
   let lastMismatchToast = 0;
   let toastTimer = null;
+  let uiAccum = 0;
+
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function applyCanvasSize() {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  applyCanvasSize();
 
   function roundRectPath(c, x, y, w, h, r) {
     const rr = Math.min(r, w / 2, h / 2);
@@ -354,6 +645,212 @@
     c.quadraticCurveTo(x, y, x + rr, y);
     c.closePath();
   }
+
+  function hexToRgb(hex) {
+    const v = parseInt(hex.slice(1), 16);
+    return `${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}`;
+  }
+
+  function makeStainSprite(hex) {
+    const size = 160;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const rgb = hexToRgb(hex);
+    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, `rgba(${rgb}, 1)`);
+    grad.addColorStop(0.5, `rgba(${rgb}, 0.9)`);
+    grad.addColorStop(0.78, `rgba(${rgb}, 0.38)`);
+    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  const stainSprites = {};
+  for (const [type, hex] of Object.entries(stainColors)) {
+    stainSprites[type] = makeStainSprite(hex);
+  }
+
+  function makeFoamSprite() {
+    const size = 96;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const bubbles = [
+      [48, 48, 26], [28, 36, 14], [68, 34, 12],
+      [62, 62, 16], [32, 64, 12], [48, 24, 9]
+    ];
+    for (const [cx, cy, r] of bubbles) {
+      const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.9)');
+      grad.addColorStop(0.85, 'rgba(214, 232, 255, 0.7)');
+      grad.addColorStop(1, 'rgba(160, 200, 255, 0.12)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, TAU);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    for (const [cx, cy, r] of bubbles.slice(0, 4)) {
+      g.beginPath();
+      g.arc(cx - r * 0.35, cy - r * 0.35, r * 0.16, 0, TAU);
+      g.fill();
+    }
+    return c;
+  }
+
+  const foamSprite = makeFoamSprite();
+
+  function drawBackground(g) {
+    const base = g.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0, '#f8fafc');
+    base.addColorStop(1, '#e7edf5');
+    g.fillStyle = base;
+    g.fillRect(0, 0, W, H);
+
+    g.save();
+    g.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = 0; x <= W; x += 80) {
+      g.moveTo(x + 0.5, 0);
+      g.lineTo(x + 0.5, H);
+    }
+    for (let y = 0; y <= H; y += 80) {
+      g.moveTo(0, y + 0.5);
+      g.lineTo(W, y + 0.5);
+    }
+    g.stroke();
+    g.restore();
+
+    const spot = g.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.42, 540);
+    spot.addColorStop(0, 'rgba(255, 255, 255, 0.62)');
+    spot.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = spot;
+    g.fillRect(0, 0, W, H);
+
+    const vig = g.createRadialGradient(W / 2, H / 2, 240, W / 2, H / 2, 640);
+    vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
+    vig.addColorStop(1, 'rgba(15, 23, 42, 0.08)');
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W, H);
+  }
+
+  function drawCarpetStatic(g) {
+    const { x, y, w, h } = CARPET;
+
+    // 地毯两端的流苏
+    g.save();
+    g.strokeStyle = 'rgba(120, 92, 55, 0.55)';
+    g.lineWidth = 2;
+    g.lineCap = 'round';
+    for (let yy = y + 16; yy <= y + h - 12; yy += 9) {
+      const len = 8 + (Math.floor(yy) % 4);
+      g.beginPath();
+      g.moveTo(x, yy);
+      g.lineTo(x - len, yy + 1);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(x + w, yy);
+      g.lineTo(x + w + len, yy + 1);
+      g.stroke();
+    }
+    g.restore();
+
+    // 地毯阴影
+    g.save();
+    g.shadowColor = 'rgba(15, 23, 42, 0.22)';
+    g.shadowBlur = 26;
+    g.shadowOffsetY = 12;
+    roundRectPath(g, x, y, w, h, 26);
+    g.fillStyle = '#d4bf9b';
+    g.fill();
+    g.restore();
+
+    // 地毯主体与织纹
+    g.save();
+    roundRectPath(g, x, y, w, h, 26);
+    g.clip();
+
+    const base = g.createLinearGradient(x, y, x + w, y + h);
+    base.addColorStop(0, '#e6d4b4');
+    base.addColorStop(0.5, '#d6c09b');
+    base.addColorStop(1, '#c9b189');
+    g.fillStyle = base;
+    g.fillRect(x, y, w, h);
+
+    g.strokeStyle = 'rgba(110, 80, 45, 0.07)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let xx = x + 4; xx < x + w; xx += 10) {
+      g.moveTo(xx, y);
+      g.lineTo(xx, y + h);
+    }
+    for (let yy = y + 4; yy < y + h; yy += 8) {
+      g.moveTo(x, yy);
+      g.lineTo(x + w, yy);
+    }
+    g.stroke();
+
+    const lightFibers = new Path2D();
+    const darkFibers = new Path2D();
+    for (let yy = y + 5, row = 0; yy < y + h; yy += 7, row++) {
+      for (let xx = x + 5, col = 0; xx < x + w; xx += 9, col++) {
+        const j = ((row * 7 + col * 13) % 5) - 2;
+        const path = ((row + col) % 5 === 0) ? lightFibers : darkFibers;
+        path.moveTo(xx + j, yy);
+        path.lineTo(xx + j + 3, yy + 2);
+      }
+    }
+    g.lineWidth = 1;
+    g.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    g.stroke(lightFibers);
+    g.strokeStyle = 'rgba(90, 65, 35, 0.07)';
+    g.stroke(darkFibers);
+
+    g.strokeStyle = 'rgba(110, 80, 45, 0.32)';
+    g.lineWidth = 5;
+    roundRectPath(g, x + 18, y + 18, w - 36, h - 36, 15);
+    g.stroke();
+    g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    g.lineWidth = 2;
+    roundRectPath(g, x + 26, y + 26, w - 52, h - 52, 11);
+    g.stroke();
+
+    const sheen = g.createRadialGradient(
+      x + w * 0.32, y + h * 0.25, 20,
+      x + w * 0.32, y + h * 0.25, w * 0.75
+    );
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = sheen;
+    g.fillRect(x, y, w, h);
+    g.restore();
+
+    g.save();
+    roundRectPath(g, x, y, w, h, 26);
+    g.strokeStyle = 'rgba(90, 65, 35, 0.3)';
+    g.lineWidth = 3;
+    g.stroke();
+    g.restore();
+  }
+
+  function buildStaticLayer() {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBackground(g);
+    drawCarpetStatic(g);
+    return c;
+  }
+
+  let backgroundLayer = buildStaticLayer();
 
   function beep(freq = 600, dur = 0.07, type = 'sine') {
     if (muted) return;
@@ -394,6 +891,7 @@
       if (onClick) onClick();
     };
     modal.classList.remove('hidden');
+    modalBtn.focus({ preventScroll: true });
   }
 
   function hideModal() {
@@ -427,7 +925,7 @@
     const blobs = [];
     const n = 4 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) {
-      const ang = Math.random() * Math.PI * 2;
+      const ang = Math.random() * TAU;
       const dist = r * (0.35 + Math.random() * 0.45);
       const br = r * (0.2 + Math.random() * 0.35);
       blobs.push({ dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, r: br });
@@ -485,6 +983,41 @@
     return Math.max(0, Math.min(100, clean));
   }
 
+  function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function updateUI(clean) {
+    if (!currentConfig) return;
+    if (clean === undefined) clean = computeClean();
+
+    setText(levelVal, String(levelIndex + 1));
+    setText(timeVal, `${Math.ceil(timeLeft)}s`);
+    setText(cleanVal, `${clean.toFixed(1)}% / ${currentConfig.target}%`);
+    setText(foamVal, `${Math.floor(foamResidual)}%`);
+    setText(waterVal, `${Math.floor(water)}`);
+    setText(toolVal, toolNames[currentTool]);
+    setText(cleanerVal, cleanerNames[currentCleaner]);
+
+    setText(btnNeutral, `中性(${Math.floor(supplies.neutral)})`);
+    setText(btnDegreaser, `去油(${Math.floor(supplies.degreaser)})`);
+    setText(btnMold, `除霉(${Math.floor(supplies.mold)})`);
+
+    cleanBar.style.width = `${Math.max(0, Math.min(100, clean))}%`;
+
+    timeVal.classList.toggle('warn', (state === 'playing' || state === 'paused') && timeLeft <= 15);
+    foamVal.classList.toggle('warn', foamResidual >= 90);
+    foamVal.classList.toggle('caution', foamResidual >= 70 && foamResidual < 90);
+    waterVal.classList.toggle('caution', water <= 60);
+
+    for (const tool of Object.keys(toolButtons)) {
+      toolButtons[tool].classList.toggle('active', currentTool === tool);
+    }
+    for (const cleaner of Object.keys(cleanerButtons)) {
+      cleanerButtons[cleaner].classList.toggle('active', currentCleaner === cleaner);
+    }
+  }
+
   function initLevel(index) {
     const cfg = levelConfigs[index];
     currentConfig = cfg;
@@ -493,7 +1026,6 @@
     supplies = { ...cfg.supplies };
     initialSupplies = { ...cfg.supplies };
     water = cfg.water;
-    initialWater = cfg.water;
     foamResidual = 0;
     foamSpots = [];
     particles = [];
@@ -505,37 +1037,22 @@
     pointer.inside = false;
     foamSpawnTimer = 0;
     lastMismatchToast = 0;
+    uiAccum = 0;
     state = 'modal';
+    toast.classList.remove('show');
+    clearTimeout(toastTimer);
+    cleanTarget.style.left = `${cfg.target}%`;
     updateUI();
-    showModal(`第 ${index + 1} 关`, cfg.hint, '开始清洗', () => {
-      state = 'playing';
-      lastTime = performance.now();
-      beep(660);
-    });
-  }
-
-  function updateUI() {
-    if (!currentConfig) return;
-    const clean = computeClean();
-    levelVal.textContent = `${levelIndex + 1}`;
-    timeVal.textContent = `${Math.ceil(timeLeft)}s`;
-    cleanVal.textContent = `${clean.toFixed(1)}% / ${currentConfig.target}%`;
-    foamVal.textContent = `${Math.floor(foamResidual)}%`;
-    waterVal.textContent = `${Math.floor(water)}`;
-    toolVal.textContent = toolNames[currentTool];
-    cleanerVal.textContent = cleanerNames[currentCleaner];
-
-    btnNeutral.textContent = `中性(${Math.floor(supplies.neutral)})`;
-    btnDegreaser.textContent = `去油(${Math.floor(supplies.degreaser)})`;
-    btnMold.textContent = `除霉(${Math.floor(supplies.mold)})`;
-
-    btnBrush.classList.toggle('active', currentTool === 'brush');
-    btnWater.classList.toggle('active', currentTool === 'water');
-    btnSpray.classList.toggle('active', currentTool === 'spray');
-
-    btnNeutral.classList.toggle('active', currentCleaner === 'neutral');
-    btnDegreaser.classList.toggle('active', currentCleaner === 'degreaser');
-    btnMold.classList.toggle('active', currentCleaner === 'mold');
+    showModal(
+      `第 ${index + 1} 关`,
+      `<p class="modal-hint">${cfg.hint}</p><div class="modal-meta">目标清洁度 ${cfg.target}% · 限时 ${cfg.time} 秒</div>`,
+      '开始清洗',
+      () => {
+        state = 'playing';
+        lastTime = performance.now();
+        beep(660);
+      }
+    );
   }
 
   function addParticles(x, y, count, color, speed) {
@@ -551,8 +1068,41 @@
         size: 2 + Math.random() * 3
       });
     }
-    if (particles.length > 360) {
-      particles.splice(0, particles.length - 360);
+    trimParticles();
+  }
+
+  function addSparkles(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * TAU;
+      const speed = 30 + Math.random() * 70;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * speed,
+        vy: Math.sin(ang) * speed - 20,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7,
+        color: 'rgba(255, 246, 190, 0.95)',
+        size: 2 + Math.random() * 2.5,
+        spark: true
+      });
+    }
+    trimParticles();
+  }
+
+  function trimParticles() {
+    if (particles.length > MAX_PARTICLES) {
+      particles.splice(0, particles.length - MAX_PARTICLES);
+    }
+  }
+
+  function cleanStain(st, amount) {
+    if (st.alpha <= 0.02) return;
+    st.alpha = Math.max(0, st.alpha - amount);
+    if (st.alpha <= 0.02) {
+      st.alpha = 0;
+      addSparkles(st.x, st.y, 6);
+      beep(920 + Math.random() * 160, 0.045, 'triangle');
     }
   }
 
@@ -604,11 +1154,10 @@
         const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
         if (dist < st.r + brushRadius * 0.5) {
           const eff = 0.05 + 0.95 * st.softness;
-          st.alpha = Math.max(0, st.alpha - dt * 0.32 * eff);
-          if (st.alpha <= 0.02) st.alpha = 0;
+          cleanStain(st, dt * 0.32 * eff);
         }
       }
-      addParticles(pointer.x, pointer.y, 1, 'rgba(255,255,255,0.85)', 30);
+      addParticles(pointer.x, pointer.y, 1, 'rgba(255, 255, 255, 0.85)', 30);
     } else if (currentTool === 'water') {
       if (water <= 0.01) {
         showToast('水量不足');
@@ -630,11 +1179,10 @@
         const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
         if (dist < st.r + waterRadius * 0.6) {
           const eff = 0.06 + 0.94 * st.softness;
-          st.alpha = Math.max(0, st.alpha - dt * 0.48 * eff);
-          if (st.alpha <= 0.02) st.alpha = 0;
+          cleanStain(st, dt * 0.48 * eff);
         }
       }
-      addParticles(pointer.x, pointer.y, 2, 'rgba(120,190,255,0.9)', 45);
+      addParticles(pointer.x, pointer.y, 2, 'rgba(120, 190, 255, 0.9)', 45);
     }
   }
 
@@ -648,12 +1196,19 @@
       }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += 18 * dt;
+      p.vy += (p.spark ? 20 : 18) * dt;
     }
+  }
+
+  function victoryChime() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      setTimeout(() => beep(freq, 0.14), i * 90);
+    });
   }
 
   function levelComplete() {
     state = 'levelComplete';
+    pointer.down = false;
     const clean = computeClean();
     const timeRatio = totalTime > 0 ? timeLeft / totalTime : 0;
     const initTotal = initialSupplies.neutral + initialSupplies.degreaser + initialSupplies.mold;
@@ -671,13 +1226,17 @@
     else if (score >= 80) grade = 'A';
     else if (score >= 70) grade = 'B';
 
-    const body = [
-      `清洁度：${clean.toFixed(1)}%`,
-      `剩余时间：${Math.ceil(timeLeft)} 秒`,
-      `清洗剂剩余：${Math.round(saveRatio * 100)}%`,
-      `泡沫残留：${Math.floor(foamResidual)}%`,
-      `评分：${score}（${grade}）`
-    ].join('<br>');
+    const body = `
+      <div class="result">
+        <div class="grade grade-${grade}">${grade}</div>
+        <div class="result-list">
+          <div class="result-row"><span>评分</span><b>${score}</b></div>
+          <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
+          <div class="result-row"><span>剩余时间</span><b>${Math.ceil(timeLeft)} 秒</b></div>
+          <div class="result-row"><span>清洗剂剩余</span><b>${Math.round(saveRatio * 100)}%</b></div>
+          <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
+        </div>
+      </div>`;
 
     if (levelIndex < levelConfigs.length - 1) {
       showModal(`第 ${levelIndex + 1} 关完成`, body, '下一关', () => {
@@ -690,13 +1249,14 @@
         initLevel(0);
       });
     }
-    beep(880, 0.12);
+    victoryChime();
   }
 
   function gameOver() {
     state = 'gameOver';
+    pointer.down = false;
     const clean = computeClean();
-    const body = `清洁度：${clean.toFixed(1)}%，目标 ${currentConfig.target}%。时间到了。`;
+    const body = `<p class="modal-hint">时间到了，清洁度 ${clean.toFixed(1)}%，目标 ${currentConfig.target}%。</p>`;
     showModal('时间到', body, '重新开始', () => {
       initLevel(levelIndex);
     });
@@ -706,7 +1266,8 @@
   function pauseGame() {
     if (state !== 'playing') return;
     state = 'paused';
-    showModal('已暂停', '当前关卡已暂停。', '继续', () => {
+    pointer.down = false;
+    showModal('已暂停', '<p class="modal-hint">当前关卡已暂停。</p>', '继续', () => {
       state = 'playing';
       lastTime = performance.now();
     });
@@ -731,8 +1292,7 @@
     timeLeft -= dt;
     if (timeLeft <= 0) {
       timeLeft = 0;
-      const clean = computeClean();
-      if (clean >= currentConfig.target) levelComplete();
+      if (computeClean() >= currentConfig.target) levelComplete();
       else gameOver();
       return;
     }
@@ -755,103 +1315,78 @@
       return;
     }
 
-    updateUI();
+    uiAccum += dt;
+    if (uiAccum >= 0.08) {
+      uiAccum = 0;
+      updateUI(clean);
+    }
   }
 
-  function drawCarpet() {
+  function drawSparkle(x, y, size, color) {
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.18)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 8;
-    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
-    ctx.fillStyle = '#d9c6a5';
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? size : size * 0.32;
+      const a = (i / 8) * TAU - Math.PI / 2;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
     ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
-    ctx.clip();
-
-    for (let x = CARPET.x; x < CARPET.x + CARPET.w; x += 36) {
-      ctx.strokeStyle = 'rgba(120,90,50,0.08)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, CARPET.y);
-      ctx.lineTo(x, CARPET.y + CARPET.h);
-      ctx.stroke();
-    }
-    for (let y = CARPET.y; y < CARPET.y + CARPET.h; y += 44) {
-      ctx.strokeStyle = 'rgba(120,90,50,0.06)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(CARPET.x, y);
-      ctx.lineTo(CARPET.x + CARPET.w, y);
-      ctx.stroke();
-    }
-
-    ctx.restore();
-
-    ctx.save();
-    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
-    ctx.strokeStyle = 'rgba(90,65,35,0.35)';
-    ctx.lineWidth = 4;
-    ctx.stroke();
     ctx.restore();
   }
 
   function drawStains() {
     ctx.save();
-    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 24);
+    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 26);
     ctx.clip();
 
     for (const st of stains) {
       if (st.alpha <= 0.01) continue;
-      const color = stainColors[st.type] || '#555555';
-
+      const sprite = stainSprites[st.type] || stainSprites.stain;
+      const rr = st.r * 1.35;
       ctx.globalAlpha = st.alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.drawImage(sprite, st.x - rr, st.y - rr, rr * 2, rr * 2);
+      ctx.globalAlpha = st.alpha * 0.82;
       for (const b of st.blobs) {
-        ctx.beginPath();
-        ctx.arc(st.x + b.dx, st.y + b.dy, b.r, 0, Math.PI * 2);
-        ctx.fill();
+        const br = b.r * 1.5;
+        ctx.drawImage(sprite, st.x + b.dx - br, st.y + b.dy - br, br * 2, br * 2);
       }
-
       if (st.softness > 0.15) {
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = `rgba(255,255,255,${0.55 * st.softness})`;
-        ctx.lineWidth = 3;
+        ctx.globalAlpha = st.alpha * st.softness * 0.75;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 7]);
         ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r + 4, 0, Math.PI * 2);
+        ctx.arc(st.x, st.y, st.r + 6, 0, TAU);
         ctx.stroke();
+        ctx.setLineDash([]);
       }
     }
 
     ctx.globalAlpha = 1;
-
     for (const f of foamSpots) {
       ctx.globalAlpha = f.alpha;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(f.x + f.r * 0.6, f.y + f.r * 0.2, f.r * 0.55, 0, Math.PI * 2);
-      ctx.fill();
+      const fr = f.r * 1.3;
+      ctx.drawImage(foamSprite, f.x - fr, f.y - fr, fr * 2, fr * 2);
     }
 
     ctx.globalAlpha = 1;
-
     for (const p of particles) {
       const a = Math.max(0, p.life / p.maxLife);
       ctx.globalAlpha = a;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
+      if (p.spark) {
+        drawSparkle(p.x, p.y, p.size * (0.6 + a * 0.6), p.color);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, TAU);
+        ctx.fill();
+      }
     }
 
     ctx.globalAlpha = 1;
@@ -862,44 +1397,43 @@
     if (!pointer.inside || state !== 'playing') return;
 
     let radius = 34;
-    let color = 'rgba(255,255,255,0.85)';
+    let color = 'rgba(255, 255, 255, 0.95)';
     if (currentTool === 'water') {
       radius = 60;
-      color = 'rgba(80,170,255,0.9)';
+      color = 'rgba(56, 189, 248, 0.95)';
     } else if (currentTool === 'spray') {
       radius = 42;
       color = cleanerColors[currentCleaner];
     }
 
     ctx.save();
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = 0.16;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+    ctx.arc(pointer.x, pointer.y, radius, 0, TAU);
     ctx.fill();
 
-    ctx.globalAlpha = 0.9;
+    ctx.globalAlpha = pointer.down ? 0.95 : 0.8;
     ctx.strokeStyle = color;
     ctx.lineWidth = pointer.down ? 3 : 2;
     ctx.setLineDash([6, 6]);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
     ctx.beginPath();
-    ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+    ctx.arc(pointer.x, pointer.y, radius, 0, TAU);
     ctx.stroke();
     ctx.restore();
   }
 
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fillRect(0, 0, W, H);
-
-    drawCarpet();
+    ctx.drawImage(backgroundLayer, 0, 0, W, H);
     drawStains();
     drawPointer();
   }
 
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
     lastTime = now;
     update(dt);
     draw();
@@ -908,8 +1442,9 @@
 
   function getPointerPos(e) {
     const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    if (!rect.width || !rect.height) return;
+    const x = (e.clientX - rect.left) * (W / rect.width);
+    const y = (e.clientY - rect.top) * (H / rect.height);
     pointer.x = Math.max(0, Math.min(W, x));
     pointer.y = Math.max(0, Math.min(H, y));
     pointer.inside =
@@ -920,6 +1455,7 @@
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
     e.preventDefault();
     getPointerPos(e);
     pointer.down = true;
@@ -948,40 +1484,30 @@
     pointer.inside = false;
   });
 
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
   window.addEventListener('pointerup', () => {
     pointer.down = false;
   });
 
-  btnBrush.addEventListener('click', () => {
-    currentTool = 'brush';
-    beep(520);
+  function setTool(tool) {
+    currentTool = tool;
+    beep(toolFreqs[tool]);
     updateUI();
-  });
-  btnWater.addEventListener('click', () => {
-    currentTool = 'water';
-    beep(440);
+  }
+
+  function setCleaner(cleaner) {
+    currentCleaner = cleaner;
+    beep(cleanerFreqs[cleaner]);
     updateUI();
-  });
-  btnSpray.addEventListener('click', () => {
-    currentTool = 'spray';
-    beep(620);
-    updateUI();
-  });
-  btnNeutral.addEventListener('click', () => {
-    currentCleaner = 'neutral';
-    beep(600);
-    updateUI();
-  });
-  btnDegreaser.addEventListener('click', () => {
-    currentCleaner = 'degreaser';
-    beep(680);
-    updateUI();
-  });
-  btnMold.addEventListener('click', () => {
-    currentCleaner = 'mold';
-    beep(760);
-    updateUI();
-  });
+  }
+
+  for (const [tool, btn] of Object.entries(toolButtons)) {
+    btn.addEventListener('click', () => setTool(tool));
+  }
+  for (const [cleaner, btn] of Object.entries(cleanerButtons)) {
+    btn.addEventListener('click', () => setCleaner(cleaner));
+  }
 
   btnPause.addEventListener('click', togglePause);
   btnRestart.addEventListener('click', () => {
@@ -991,32 +1517,32 @@
   btnMute.addEventListener('click', () => {
     muted = !muted;
     btnMute.textContent = muted ? '声音:关' : '声音:开';
+    btnMute.setAttribute('aria-pressed', String(muted));
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();
-    if (key === '1') {
-      currentTool = 'brush';
-      updateUI();
-    } else if (key === '2') {
-      currentTool = 'water';
-      updateUI();
-    } else if (key === '3') {
-      currentTool = 'spray';
-      updateUI();
-    } else if (key === 'q') {
-      currentCleaner = 'neutral';
-      updateUI();
-    } else if (key === 'w') {
-      currentCleaner = 'degreaser';
-      updateUI();
-    } else if (key === 'e') {
-      currentCleaner = 'mold';
-      updateUI();
-    } else if (key === 'p' || key === ' ') {
+    if (key === '1') setTool('brush');
+    else if (key === '2') setTool('water');
+    else if (key === '3') setTool('spray');
+    else if (key === 'q') setCleaner('neutral');
+    else if (key === 'w') setCleaner('degreaser');
+    else if (key === 'e') setCleaner('mold');
+    else if (key === 'p' || key === ' ') {
+      // 弹窗打开时把空格留给弹窗按钮，避免键盘无法确认
+      if (key === ' ' && state !== 'playing' && state !== 'paused') return;
       e.preventDefault();
       togglePause();
     }
+  });
+
+  window.addEventListener('resize', () => {
+    const next = Math.min(window.devicePixelRatio || 1, 2);
+    if (next === dpr) return;
+    dpr = next;
+    applyCanvasSize();
+    backgroundLayer = buildStaticLayer();
   });
 
   initLevel(0);
