@@ -75,6 +75,7 @@
     margin-top: 3px;
     font-size: 12px;
     color: var(--muted);
+    white-space: nowrap;
   }
   .stats {
     display: flex;
@@ -103,7 +104,6 @@
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
-  .value.warn { color: #dc2626; }
   .value.caution { color: #d97706; }
   .progress-row {
     grid-column: 1 / -1;
@@ -190,6 +190,53 @@
     opacity: 1;
     transform: translate(-50%, 0);
   }
+  #guide {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: calc(100% - 44px);
+    padding: 8px 14px 8px 8px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: left;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  #guide.hidden {
+    display: none;
+  }
+  .guide-badge {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 1px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .guide-step {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 3px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.62);
+    font-variant-numeric: tabular-nums;
+  }
   #toolbar {
     margin-top: 14px;
     padding: 14px;
@@ -262,6 +309,12 @@
     border-color: var(--primary);
     color: #ffffff;
     box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+  }
+  button.coach {
+    border-color: #60a5fa;
+  }
+  button.coach:not(.active) {
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22);
   }
   button.control {
     background: #ffffff;
@@ -423,6 +476,7 @@
     .controls { gap: 10px; }
     button { padding: 8px 10px; font-size: 12px; }
     .stat { padding: 5px 8px; font-size: 12px; }
+    #guide { bottom: 20px; font-size: 12px; }
   }
   @media (max-width: 420px) {
     .result { flex-direction: column; gap: 12px; text-align: center; }
@@ -443,14 +497,13 @@
       <div class="brand-icon" aria-hidden="true">🧽</div>
       <div class="brand-text">
         <h1>洗地毯</h1>
-        <div class="brand-sub">第 <span id="levelVal">1</span> 关</div>
+        <div class="brand-sub" id="levelVal">教学 1</div>
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><span class="label">时间</span><span class="value" id="timeVal">0s</span></div>
+      <div class="stat"><span class="label">用时</span><span class="value" id="timeVal">0s</span></div>
       <div class="stat"><span class="label">泡沫残留</span><span class="value" id="foamVal">0%</span></div>
-      <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">0</span></div>
-      <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">刷子</span></div>
+      <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">清洗剂喷壶</span></div>
       <div class="stat"><span class="label">清洗剂</span><span class="value" id="cleanerVal">中性清洁剂</span></div>
     </div>
     <div class="progress-row">
@@ -468,21 +521,26 @@
   <main id="canvasWrap">
     <canvas id="gameCanvas" width="800" height="500" aria-label="地毯清洗区域"></canvas>
     <div id="toast" role="status" aria-live="polite"></div>
+    <div id="guide" class="hidden" role="status" aria-live="polite">
+      <span class="guide-badge">教学</span>
+      <span id="guideText"></span>
+      <span class="guide-step" id="guideStep"></span>
+    </div>
   </main>
 
   <section id="toolbar" aria-label="工具栏">
     <div class="controls">
       <div class="group">
         <span class="group-title">工具</span>
-        <button id="btnBrush" class="active" title="快捷键 1">1 刷子</button>
-        <button id="btnWater" title="快捷键 2">2 高压水枪</button>
-        <button id="btnSpray" title="快捷键 3">3 清洗剂喷壶</button>
+        <button id="btnBrush" class="active" title="快捷键 1" aria-pressed="true">1 刷子</button>
+        <button id="btnWater" title="快捷键 2" aria-pressed="false">2 高压水枪</button>
+        <button id="btnSpray" title="快捷键 3" aria-pressed="false">3 清洗剂喷壶</button>
       </div>
       <div class="group">
-        <span class="group-title">清洗剂</span>
-        <button id="btnNeutral" title="快捷键 Q">中性(0)</button>
-        <button id="btnDegreaser" title="快捷键 W">去油(0)</button>
-        <button id="btnMold" title="快捷键 E">除霉(0)</button>
+        <span class="group-title">清洗剂 · 不限量</span>
+        <button id="btnNeutral" title="快捷键 Q · 适合泥垢" aria-pressed="false">中性</button>
+        <button id="btnDegreaser" title="快捷键 W · 适合油垢" aria-pressed="false">去油</button>
+        <button id="btnMold" title="快捷键 E · 适合霉斑" aria-pressed="false">除霉</button>
       </div>
       <div class="group">
         <span class="group-title">控制</span>
@@ -491,7 +549,7 @@
         <button id="btnMute" class="control" aria-pressed="false">声音:开</button>
       </div>
     </div>
-    <div class="hint">按住画布拖动清洗 · 1 / 2 / 3 切换工具 · Q / W / E 切换清洁剂 · 空格暂停</div>
+    <div class="hint">按住画布拖动清洗 · 清洁剂和水都不限量，放心用 · 1 / 2 / 3 工具 · Q / W / E 清洁剂 · 空格暂停</div>
   </section>
 </div>
 
@@ -514,16 +572,19 @@
   const CARPET = { x: 40, y: 60, w: 720, h: 380 };
   const TAU = Math.PI * 2;
   const MAX_PARTICLES = 360;
+  const MAX_FOAM_SPOTS = 240;
 
   const levelVal = document.getElementById('levelVal');
   const timeVal = document.getElementById('timeVal');
   const cleanVal = document.getElementById('cleanVal');
   const foamVal = document.getElementById('foamVal');
-  const waterVal = document.getElementById('waterVal');
   const toolVal = document.getElementById('toolVal');
   const cleanerVal = document.getElementById('cleanerVal');
   const cleanBar = document.getElementById('cleanBar');
   const cleanTarget = document.getElementById('cleanTarget');
+  const guide = document.getElementById('guide');
+  const guideText = document.getElementById('guideText');
+  const guideStep = document.getElementById('guideStep');
 
   const btnBrush = document.getElementById('btnBrush');
   const btnWater = document.getElementById('btnWater');
@@ -551,14 +612,6 @@
     degreaser: '去油清洁剂',
     mold: '除霉清洁剂'
   };
-  const stainColors = {
-    mud: '#6b4f2a',
-    dust: '#8a8a8a',
-    stain: '#8e3b5a',
-    oil: '#3b2f1e',
-    footprint: '#5a5a5a',
-    mold: '#2f5d3a'
-  };
   const cleanerColors = {
     neutral: '#8fd3a8',
     degreaser: '#f2c14e',
@@ -571,47 +624,136 @@
 
   const levelConfigs = [
     {
-      time: 95,
-      stainCount: 10,
-      types: ['mud', 'dust', 'stain', 'mud', 'dust'],
-      supplies: { neutral: 100, degreaser: 40, mold: 20 },
-      water: 400,
-      target: 95,
-      hint: '先选清洗剂喷壶，喷洒污渍使其软化，再用刷子刷洗。'
+      tutorial: true,
+      label: '教学 1',
+      name: '教学 1 · 喷一喷，刷一刷',
+      target: 8,
+      parTime: 35,
+      hint: '污渍喷湿软化后，刷起来会轻松很多。',
+      dirt: { patches: [] },
+      steps: [
+        { tool: 'spray', needTime: 0.5, needSoft: 0.12, prompt: '按住画布拖动，用喷壶把一大片污渍喷湿' },
+        { tool: 'brush', needClean: true, prompt: '已切换到刷子，按住并来回刷洗污渍' }
+      ]
     },
     {
-      time: 85,
-      stainCount: 16,
-      types: ['stain', 'oil', 'footprint', 'dust', 'oil', 'footprint', 'stain'],
-      supplies: { neutral: 90, degreaser: 85, mold: 35 },
-      water: 380,
-      target: 95,
-      hint: '油渍和脚印用去油清洁剂效果更好。泡沫太多时用水枪冲洗。'
+      tutorial: true,
+      label: '教学 2',
+      name: '教学 2 · 冲一冲，亮晶晶',
+      target: 20,
+      parTime: 35,
+      hint: '这块地毯已经预先软化过啦。先喷些泡沫，再用高压水枪冲干净。',
+      presoak: true,
+      dirt: { patches: [] },
+      steps: [
+        { tool: 'spray', needTime: 0.8, prompt: '按住画布拖动，用喷壶在污渍上多喷一些泡沫' },
+        { tool: 'water', needClean: true, prompt: '已切换到高压水枪，按住把泡沫和污渍冲干净' }
+      ]
     },
     {
-      time: 80,
-      stainCount: 22,
-      types: ['mold', 'mold', 'oil', 'footprint', 'mud', 'stain', 'mold'],
-      supplies: { neutral: 80, degreaser: 90, mold: 80 },
-      water: 360,
+      label: '第 1 关',
+      name: '第 1 关 · 泥泞地毯',
+      target: 90,
+      parTime: 50,
+      hint: '整块地毯都蒙上了泥垢。用喷壶喷湿软化，再用刷子或高压水枪清洗。',
+      dirt: { patches: [] }
+    },
+    {
+      label: '第 2 关',
+      name: '第 2 关 · 厨房油污',
+      target: 92,
+      parTime: 65,
+      hint: '深色的是油垢，用「去油」清洁剂更容易软化；其余泥垢用中性清洁剂即可。',
+      dirt: { patches: [{ kind: 'oil', count: 7, radius: [32, 64] }] }
+    },
+    {
+      label: '第 3 关',
+      name: '第 3 关 · 潮湿霉斑',
       target: 95,
-      hint: '霉斑需要除霉清洁剂。清洗剂有限，注意节省并冲掉泡沫。'
+      parTime: 80,
+      hint: '绿色霉斑用「除霉」清洁剂，深色油垢用「去油」清洁剂。清洁剂和水都不限量，放心用。',
+      dirt: {
+        patches: [
+          { kind: 'oil', count: 5, radius: [30, 55] },
+          { kind: 'mold', count: 8, radius: [28, 56] }
+        ]
+      }
     }
   ];
+
+  // ---------- 污渍网格：整块地毯由可逐格清洁的污垢覆盖 ----------
+  const CELL = 3;
+  const COLS = Math.ceil(CARPET.w / CELL);
+  const ROWS = Math.ceil(CARPET.h / CELL);
+  const N = COLS * ROWS;
+  const KIND_MUD = 0;
+  const KIND_OIL = 1;
+  const KIND_MOLD = 2;
+  const KIND_INDEX = { mud: KIND_MUD, oil: KIND_OIL, mold: KIND_MOLD };
+  const KIND_COLORS = [
+    [110, 90, 62], // 泥垢
+    [62, 50, 34],  // 油垢
+    [50, 88, 62]   // 霉斑
+  ];
+  const MATCH = {
+    neutral: [1.0, 0.35, 0.4],
+    degreaser: [0.5, 1.0, 0.5],
+    mold: [0.4, 0.3, 1.0]
+  };
+
+  const dirt = new Float32Array(N);
+  const soft = new Float32Array(N);
+  const foam = new Float32Array(N);
+  const kind = new Uint8Array(N);
+  const mask = new Uint8Array(N);
+  const baseR = new Float32Array(N);
+  const baseG = new Float32Array(N);
+  const baseB = new Float32Array(N);
+  const shade = new Float32Array(N);
+
+  let insideCount = 0;
+  (function buildMask() {
+    const radius = 26;
+    const x = CARPET.x;
+    const y = CARPET.y;
+    const w = CARPET.w;
+    const h = CARPET.h;
+    for (let row = 0; row < ROWS; row++) {
+      const cy = y + (row + 0.5) * CELL;
+      for (let col = 0; col < COLS; col++) {
+        const cx = x + (col + 0.5) * CELL;
+        let inside = cx >= x && cx <= x + w && cy >= y && cy <= y + h;
+        if (inside) {
+          let dx = 0;
+          let dy = 0;
+          if (cx < x + radius) dx = x + radius - cx;
+          else if (cx > x + w - radius) dx = cx - (x + w - radius);
+          if (cy < y + radius) dy = y + radius - cy;
+          else if (cy > y + h - radius) dy = cy - (y + h - radius);
+          if (dx * dx + dy * dy > radius * radius) inside = false;
+        }
+        if (inside) {
+          mask[row * COLS + col] = 1;
+          insideCount++;
+        }
+      }
+    }
+  })();
+
+  const dirtCanvas = document.createElement('canvas');
+  dirtCanvas.width = COLS;
+  dirtCanvas.height = ROWS;
+  const dirtCtx = dirtCanvas.getContext('2d');
+  const dirtImage = dirtCtx.createImageData(COLS, ROWS);
+  let dirtDirty = true;
 
   let state = 'modal';
   let levelIndex = 0;
   let currentConfig = null;
-  let timeLeft = 0;
-  let totalTime = 0;
-  let supplies = { neutral: 0, degreaser: 0, mold: 0 };
-  let initialSupplies = { neutral: 0, degreaser: 0, mold: 0 };
-  let water = 0;
+  let elapsed = 0;
   let foamResidual = 0;
   let foamSpots = [];
-  let stains = [];
   let particles = [];
-  let totalWeight = 0;
   let currentTool = 'brush';
   let currentCleaner = 'neutral';
   let pointer = { x: 400, y: 250, down: false, inside: false };
@@ -619,9 +761,10 @@
   let muted = false;
   let audioCtx = null;
   let foamSpawnTimer = 0;
-  let lastMismatchToast = 0;
+  let sparkleTimer = 0;
   let toastTimer = null;
   let uiAccum = 0;
+  let tutorial = null;
 
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
   function applyCanvasSize() {
@@ -646,33 +789,6 @@
     c.closePath();
   }
 
-  function hexToRgb(hex) {
-    const v = parseInt(hex.slice(1), 16);
-    return `${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}`;
-  }
-
-  function makeStainSprite(hex) {
-    const size = 160;
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const g = c.getContext('2d');
-    const rgb = hexToRgb(hex);
-    const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    grad.addColorStop(0, `rgba(${rgb}, 1)`);
-    grad.addColorStop(0.5, `rgba(${rgb}, 0.9)`);
-    grad.addColorStop(0.78, `rgba(${rgb}, 0.38)`);
-    grad.addColorStop(1, `rgba(${rgb}, 0)`);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, size, size);
-    return c;
-  }
-
-  const stainSprites = {};
-  for (const [type, hex] of Object.entries(stainColors)) {
-    stainSprites[type] = makeStainSprite(hex);
-  }
-
   function makeFoamSprite() {
     const size = 96;
     const c = document.createElement('canvas');
@@ -687,8 +803,8 @@
       const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
       grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
       grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.9)');
-      grad.addColorStop(0.85, 'rgba(214, 232, 255, 0.7)');
-      grad.addColorStop(1, 'rgba(160, 200, 255, 0.12)');
+      grad.addColorStop(0.85, 'rgba(205, 228, 255, 0.65)');
+      grad.addColorStop(1, 'rgba(160, 200, 255, 0.1)');
       g.fillStyle = grad;
       g.beginPath();
       g.arc(cx, cy, r, 0, TAU);
@@ -777,9 +893,9 @@
     g.clip();
 
     const base = g.createLinearGradient(x, y, x + w, y + h);
-    base.addColorStop(0, '#e6d4b4');
-    base.addColorStop(0.5, '#d6c09b');
-    base.addColorStop(1, '#c9b189');
+    base.addColorStop(0, '#e9d8ba');
+    base.addColorStop(0.5, '#d9c4a1');
+    base.addColorStop(1, '#cdb68f');
     g.fillStyle = base;
     g.fillRect(x, y, w, h);
 
@@ -807,16 +923,16 @@
       }
     }
     g.lineWidth = 1;
-    g.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
     g.stroke(lightFibers);
     g.strokeStyle = 'rgba(90, 65, 35, 0.07)';
     g.stroke(darkFibers);
 
-    g.strokeStyle = 'rgba(110, 80, 45, 0.32)';
+    g.strokeStyle = 'rgba(110, 80, 45, 0.34)';
     g.lineWidth = 5;
     roundRectPath(g, x + 18, y + 18, w - 36, h - 36, 15);
     g.stroke();
-    g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    g.strokeStyle = 'rgba(255, 255, 255, 0.28)';
     g.lineWidth = 2;
     roundRectPath(g, x + 26, y + 26, w - 52, h - 52, 11);
     g.stroke();
@@ -825,7 +941,7 @@
       x + w * 0.32, y + h * 0.25, 20,
       x + w * 0.32, y + h * 0.25, w * 0.75
     );
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
     sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
     g.fillStyle = sheen;
     g.fillRect(x, y, w, h);
@@ -879,7 +995,7 @@
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 1100);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
   }
 
   function showModal(title, body, buttonText, onClick) {
@@ -898,89 +1014,134 @@
     modal.classList.add('hidden');
   }
 
-  function matchFactor(type, cleaner) {
-    if (cleaner === 'neutral') {
-      if (type === 'mud' || type === 'dust' || type === 'stain' || type === 'footprint') return 1.0;
-      if (type === 'oil') return 0.35;
-      if (type === 'mold') return 0.4;
-    }
-    if (cleaner === 'degreaser') {
-      if (type === 'oil') return 1.0;
-      if (type === 'footprint') return 0.9;
-      if (type === 'stain') return 0.7;
-      if (type === 'mud' || type === 'dust') return 0.5;
-      if (type === 'mold') return 0.5;
-    }
-    if (cleaner === 'mold') {
-      if (type === 'mold') return 1.0;
-      if (type === 'stain') return 0.5;
-      if (type === 'oil') return 0.3;
-      if (type === 'mud' || type === 'dust' || type === 'footprint') return 0.4;
-    }
-    return 0.4;
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    if (s < 60) return `${s}s`;
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  function createStain(x, y, r, type) {
-    const baseAlpha = type === 'mold' ? 0.95 : 0.75 + Math.random() * 0.2;
-    const blobs = [];
-    const n = 4 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < n; i++) {
-      const ang = Math.random() * TAU;
-      const dist = r * (0.35 + Math.random() * 0.45);
-      const br = r * (0.2 + Math.random() * 0.35);
-      blobs.push({ dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, r: br });
+  function buildDirtColors() {
+    for (let i = 0; i < N; i++) {
+      if (!mask[i]) {
+        baseR[i] = 0;
+        baseG[i] = 0;
+        baseB[i] = 0;
+        shade[i] = 0;
+        continue;
+      }
+      const c = KIND_COLORS[kind[i]];
+      const v = 0.82 + Math.random() * 0.36;
+      baseR[i] = Math.min(255, c[0] * v);
+      baseG[i] = Math.min(255, c[1] * v);
+      baseB[i] = Math.min(255, c[2] * v);
+      shade[i] = Math.random();
+    }
+  }
+
+  function generateDirt(cfg) {
+    dirt.fill(0);
+    soft.fill(0);
+    foam.fill(0);
+    kind.fill(KIND_MUD);
+    const patches = (cfg.dirt && cfg.dirt.patches) || [];
+    for (const patch of patches) {
+      const k = KIND_INDEX[patch.kind];
+      if (k === undefined) continue;
+      for (let p = 0; p < patch.count; p++) {
+        const px = CARPET.x + 50 + Math.random() * (CARPET.w - 100);
+        const py = CARPET.y + 50 + Math.random() * (CARPET.h - 100);
+        const rad = patch.radius[0] + Math.random() * (patch.radius[1] - patch.radius[0]);
+        const c0 = Math.max(0, Math.floor((px - rad - CARPET.x) / CELL));
+        const c1 = Math.min(COLS - 1, Math.floor((px + rad - CARPET.x) / CELL));
+        const r0 = Math.max(0, Math.floor((py - rad - CARPET.y) / CELL));
+        const r1 = Math.min(ROWS - 1, Math.floor((py + rad - CARPET.y) / CELL));
+        for (let row = r0; row <= r1; row++) {
+          const cy = CARPET.y + (row + 0.5) * CELL;
+          for (let col = c0; col <= c1; col++) {
+            const cx = CARPET.x + (col + 0.5) * CELL;
+            const dx = cx - px;
+            const dy = cy - py;
+            const wobble = 0.86 + 0.14 * Math.sin(cx * 0.13 + py * 0.07) * Math.cos(cy * 0.11);
+            if (dx * dx + dy * dy <= rad * rad * wobble) {
+              const i = row * COLS + col;
+              if (mask[i]) kind[i] = k;
+            }
+          }
+        }
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      if (!mask[i]) continue;
+      dirt[i] = 1;
+      if (cfg.presoak) soft[i] = 1;
+    }
+    buildDirtColors();
+    dirtDirty = true;
+  }
+
+  function computeStats() {
+    let dirty = 0;
+    let foamy = 0;
+    let softSum = 0;
+    for (let i = 0; i < N; i++) {
+      if (!mask[i]) continue;
+      dirty += dirt[i];
+      foamy += foam[i];
+      softSum += soft[i];
     }
     return {
-      x, y, r, type,
-      baseAlpha,
-      alpha: baseAlpha,
-      softness: 0,
-      blobs
+      clean: Math.max(0, Math.min(100, (1 - dirty / insideCount) * 100)),
+      foam: Math.max(0, Math.min(100, (foamy / insideCount) * 100)),
+      soft: softSum / insideCount
     };
   }
 
-  function generateStains(cfg) {
-    const arr = [];
-    const margin = 55;
-    for (let i = 0; i < cfg.stainCount; i++) {
-      let placed = false;
-      for (let attempt = 0; attempt < 40; attempt++) {
-        const r = 24 + Math.random() * 26;
-        const x = CARPET.x + margin + Math.random() * (CARPET.w - margin * 2);
-        const y = CARPET.y + margin + Math.random() * (CARPET.h - margin * 2);
-        let ok = true;
-        for (const s of arr) {
-          if (Math.hypot(x - s.x, y - s.y) < (r + s.r) * 0.55) {
-            ok = false;
-            break;
-          }
-        }
-        if (ok) {
-          const type = cfg.types[Math.floor(Math.random() * cfg.types.length)];
-          arr.push(createStain(x, y, r, type));
-          placed = true;
-          break;
-        }
+  function rebuildDirtLayer() {
+    const data = dirtImage.data;
+    for (let i = 0; i < N; i++) {
+      const o = i * 4;
+      if (!mask[i]) {
+        data[o] = 0;
+        data[o + 1] = 0;
+        data[o + 2] = 0;
+        data[o + 3] = 0;
+        continue;
       }
-      if (!placed) {
-        const r = 22 + Math.random() * 18;
-        const x = CARPET.x + margin + Math.random() * (CARPET.w - margin * 2);
-        const y = CARPET.y + margin + Math.random() * (CARPET.h - margin * 2);
-        const type = cfg.types[Math.floor(Math.random() * cfg.types.length)];
-        arr.push(createStain(x, y, r, type));
+      const d = dirt[i];
+      const f = foam[i];
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let a = 0;
+      if (d > 0.003) {
+        const wet = 1 - 0.2 * soft[i];
+        r = baseR[i] * wet;
+        g = baseG[i] * wet;
+        b = baseB[i] * wet;
+        a = d * 0.94;
       }
+      if (f > 0.003) {
+        const fa = Math.min(1, f * 0.9);
+        const tone = shade[i];
+        const fr = 230 + tone * 25;
+        const fg = 241 + tone * 14;
+        const fb = 255;
+        const outA = fa + a * (1 - fa);
+        if (outA > 0.001) {
+          const k = a * (1 - fa);
+          r = (fr * fa + r * k) / outA;
+          g = (fg * fa + g * k) / outA;
+          b = (fb * fa + b * k) / outA;
+        }
+        a = outA;
+      }
+      data[o] = r;
+      data[o + 1] = g;
+      data[o + 2] = b;
+      data[o + 3] = a * 255;
     }
-    return arr;
-  }
-
-  function computeClean() {
-    if (totalWeight <= 0) return 100;
-    let remaining = 0;
-    for (const s of stains) {
-      if (s.alpha > 0) remaining += s.r * s.r * s.alpha;
-    }
-    const clean = (1 - remaining / totalWeight) * 100;
-    return Math.max(0, Math.min(100, clean));
+    dirtCtx.putImageData(dirtImage, 0, 0);
+    dirtDirty = false;
   }
 
   function setText(el, text) {
@@ -989,70 +1150,132 @@
 
   function updateUI(clean) {
     if (!currentConfig) return;
-    if (clean === undefined) clean = computeClean();
+    if (clean === undefined) {
+      const stats = computeStats();
+      clean = stats.clean;
+      foamResidual = stats.foam;
+    }
 
-    setText(levelVal, String(levelIndex + 1));
-    setText(timeVal, `${Math.ceil(timeLeft)}s`);
+    setText(levelVal, currentConfig.label || '');
+    setText(timeVal, formatTime(elapsed));
     setText(cleanVal, `${clean.toFixed(1)}% / ${currentConfig.target}%`);
     setText(foamVal, `${Math.floor(foamResidual)}%`);
-    setText(waterVal, `${Math.floor(water)}`);
     setText(toolVal, toolNames[currentTool]);
     setText(cleanerVal, cleanerNames[currentCleaner]);
 
-    setText(btnNeutral, `中性(${Math.floor(supplies.neutral)})`);
-    setText(btnDegreaser, `去油(${Math.floor(supplies.degreaser)})`);
-    setText(btnMold, `除霉(${Math.floor(supplies.mold)})`);
-
     cleanBar.style.width = `${Math.max(0, Math.min(100, clean))}%`;
-
-    timeVal.classList.toggle('warn', (state === 'playing' || state === 'paused') && timeLeft <= 15);
-    foamVal.classList.toggle('warn', foamResidual >= 90);
-    foamVal.classList.toggle('caution', foamResidual >= 70 && foamResidual < 90);
-    waterVal.classList.toggle('caution', water <= 60);
+    foamVal.classList.toggle('caution', foamResidual >= 60);
 
     for (const tool of Object.keys(toolButtons)) {
-      toolButtons[tool].classList.toggle('active', currentTool === tool);
+      const active = currentTool === tool;
+      toolButtons[tool].classList.toggle('active', active);
+      toolButtons[tool].setAttribute('aria-pressed', String(active));
     }
     for (const cleaner of Object.keys(cleanerButtons)) {
-      cleanerButtons[cleaner].classList.toggle('active', currentCleaner === cleaner);
+      const active = currentCleaner === cleaner;
+      cleanerButtons[cleaner].classList.toggle('active', active);
+      cleanerButtons[cleaner].setAttribute('aria-pressed', String(active));
     }
+  }
+
+  function setCoach(tool) {
+    for (const key of Object.keys(toolButtons)) {
+      toolButtons[key].classList.toggle('coach', key === tool);
+    }
+  }
+
+  function updateGuide() {
+    if (!tutorial || tutorial.done || !tutorial.steps[tutorial.step]) {
+      guide.classList.add('hidden');
+      setCoach(null);
+      return;
+    }
+    const step = tutorial.steps[tutorial.step];
+    guide.classList.remove('hidden');
+    setText(guideText, step.prompt);
+    setText(guideStep, `${tutorial.step + 1}/${tutorial.steps.length}`);
+    setCoach(step.tool || null);
   }
 
   function initLevel(index) {
     const cfg = levelConfigs[index];
     currentConfig = cfg;
-    timeLeft = cfg.time;
-    totalTime = cfg.time;
-    supplies = { ...cfg.supplies };
-    initialSupplies = { ...cfg.supplies };
-    water = cfg.water;
+    elapsed = 0;
     foamResidual = 0;
     foamSpots = [];
     particles = [];
-    stains = generateStains(cfg);
-    totalWeight = stains.reduce((sum, s) => sum + s.r * s.r * s.baseAlpha, 0);
+    foamSpawnTimer = 0;
+    sparkleTimer = 0;
+    uiAccum = 0;
     currentTool = 'brush';
     currentCleaner = 'neutral';
+    if (cfg.tutorial) {
+      tutorial = { steps: cfg.steps, step: 0, stepTime: 0, done: false, lastNudge: -1e9 };
+      currentTool = cfg.steps[0].tool || 'brush';
+    } else {
+      tutorial = null;
+    }
+    generateDirt(cfg);
     pointer.down = false;
     pointer.inside = false;
-    foamSpawnTimer = 0;
-    lastMismatchToast = 0;
-    uiAccum = 0;
     state = 'modal';
     toast.classList.remove('show');
     clearTimeout(toastTimer);
     cleanTarget.style.left = `${cfg.target}%`;
-    updateUI();
+    cleanTarget.title = `目标清洁度 ${cfg.target}%`;
+    updateGuide();
+    updateUI(0);
+    const meta = cfg.tutorial
+      ? `目标清洁度 ${cfg.target}% · 跟着提示完成`
+      : `目标清洁度 ${cfg.target}% · 参考用时 ${formatTime(cfg.parTime)}`;
     showModal(
-      `第 ${index + 1} 关`,
-      `<p class="modal-hint">${cfg.hint}</p><div class="modal-meta">目标清洁度 ${cfg.target}% · 限时 ${cfg.time} 秒</div>`,
-      '开始清洗',
+      cfg.name,
+      `<p class="modal-hint">${cfg.hint}</p><div class="modal-meta">${meta}</div>`,
+      cfg.tutorial ? '开始学习' : '开始清洗',
       () => {
         state = 'playing';
         lastTime = performance.now();
         beep(660);
       }
     );
+  }
+
+  function trackTutorial(dt) {
+    if (!tutorial || tutorial.done) return;
+    const step = tutorial.steps[tutorial.step];
+    if (!step) return;
+    if (currentTool === step.tool) {
+      tutorial.stepTime += dt;
+    } else if (step.tool && performance.now() - tutorial.lastNudge > 2200) {
+      tutorial.lastNudge = performance.now();
+      showToast(`这一步请使用「${toolNames[step.tool]}」`);
+    }
+  }
+
+  function advanceTutorial(stats) {
+    if (!tutorial || tutorial.done) return;
+    const clean = stats.clean;
+    let advanced = false;
+    while (tutorial.step < tutorial.steps.length) {
+      const step = tutorial.steps[tutorial.step];
+      const timeOk = !step.needTime || tutorial.stepTime >= step.needTime;
+      const cleanOk = !step.needClean || clean >= currentConfig.target;
+      const softOk = !step.needSoft || stats.soft >= step.needSoft;
+      if (!timeOk || !cleanOk || !softOk) break;
+      tutorial.step++;
+      tutorial.stepTime = 0;
+      advanced = true;
+      if (tutorial.step >= tutorial.steps.length) {
+        tutorial.done = true;
+        break;
+      }
+      const next = tutorial.steps[tutorial.step];
+      if (next.tool) setTool(next.tool, true);
+    }
+    if (advanced) {
+      updateGuide();
+      if (!tutorial.done) beep(760, 0.08);
+    }
   }
 
   function addParticles(x, y, count, color, speed) {
@@ -1096,94 +1319,133 @@
     }
   }
 
-  function cleanStain(st, amount) {
-    if (st.alpha <= 0.02) return;
-    st.alpha = Math.max(0, st.alpha - amount);
-    if (st.alpha <= 0.02) {
-      st.alpha = 0;
-      addSparkles(st.x, st.y, 6);
-      beep(920 + Math.random() * 160, 0.045, 'triangle');
+  function forCellsInRadius(px, py, radius, fn) {
+    const r2 = radius * radius;
+    const c0 = Math.max(0, Math.floor((px - radius - CARPET.x) / CELL));
+    const c1 = Math.min(COLS - 1, Math.floor((px + radius - CARPET.x) / CELL));
+    const r0 = Math.max(0, Math.floor((py - radius - CARPET.y) / CELL));
+    const r1 = Math.min(ROWS - 1, Math.floor((py + radius - CARPET.y) / CELL));
+    for (let row = r0; row <= r1; row++) {
+      const cy = CARPET.y + (row + 0.5) * CELL;
+      const dy = cy - py;
+      for (let col = c0; col <= c1; col++) {
+        const cx = CARPET.x + (col + 0.5) * CELL;
+        const dx = cx - px;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > r2) continue;
+        const i = row * COLS + col;
+        if (!mask[i]) continue;
+        const q = d2 / r2;
+        fn(i, 1 - q * q);
+      }
     }
+  }
+
+  function spawnFoamSpot(radius, minR, maxR, minAlpha, maxAlpha) {
+    if (foamSpots.length >= MAX_FOAM_SPOTS) return;
+    const a = Math.random() * TAU;
+    const d = Math.sqrt(Math.random()) * radius;
+    foamSpots.push({
+      x: pointer.x + Math.cos(a) * d,
+      y: pointer.y + Math.sin(a) * d,
+      r: minR + Math.random() * (maxR - minR),
+      alpha: minAlpha + Math.random() * (maxAlpha - minAlpha)
+    });
+  }
+
+  function spawnCleanSparkles(radius) {
+    sparkleTimer += 1;
+    if (sparkleTimer < 9) return;
+    sparkleTimer = 0;
+    const a = Math.random() * TAU;
+    const d = Math.sqrt(Math.random()) * radius;
+    addSparkles(pointer.x + Math.cos(a) * d, pointer.y + Math.sin(a) * d, 2);
+  }
+
+  function applySpray(dt) {
+    const cleaner = currentCleaner;
+    const match = MATCH[cleaner];
+    const foamGain = cleaner === 'degreaser' ? 3.2 : (cleaner === 'mold' ? 2.7 : 2.4);
+    forCellsInRadius(pointer.x, pointer.y, 42, (i, w) => {
+      const s = soft[i];
+      if (s < 1) {
+        const inc = dt * 8.0 * match[kind[i]] * w;
+        soft[i] = s + inc > 1 ? 1 : s + inc;
+      }
+      const f = foam[i];
+      if (f < 1) {
+        const inc = dt * foamGain * w;
+        foam[i] = f + inc > 1 ? 1 : f + inc;
+      }
+    });
+    foamSpawnTimer += dt;
+    if (foamSpawnTimer > 0.055) {
+      foamSpawnTimer = 0;
+      spawnFoamSpot(28, 6, 16, 0.5, 0.8);
+    }
+    addParticles(pointer.x, pointer.y, 1, cleanerColors[cleaner], 20);
+    dirtDirty = true;
+  }
+
+  function applyBrush(dt) {
+    let removed = false;
+    forCellsInRadius(pointer.x, pointer.y, 34, (i, w) => {
+      const d = dirt[i];
+      if (d > 0) {
+        const rate = 0.35 + 7.0 * soft[i];
+        const nd = d - dt * rate * w;
+        dirt[i] = nd > 0 ? nd : 0;
+        removed = true;
+      }
+      const f = foam[i];
+      if (f < 1) {
+        const inc = dt * 1.2 * w;
+        foam[i] = f + inc > 1 ? 1 : f + inc;
+      }
+    });
+    foamSpawnTimer += dt;
+    if (foamSpawnTimer > 0.14) {
+      foamSpawnTimer = 0;
+      spawnFoamSpot(24, 4, 10, 0.35, 0.62);
+    }
+    if (removed) spawnCleanSparkles(26);
+    addParticles(pointer.x, pointer.y, 1, 'rgba(255, 255, 255, 0.85)', 30);
+    dirtDirty = true;
+  }
+
+  function applyWater(dt) {
+    let removed = false;
+    forCellsInRadius(pointer.x, pointer.y, 60, (i, w) => {
+      const d = dirt[i];
+      if (d > 0) {
+        const rate = 0.35 + 5.8 * soft[i];
+        const nd = d - dt * rate * w;
+        dirt[i] = nd > 0 ? nd : 0;
+        removed = true;
+      }
+      const f = foam[i];
+      if (f > 0) {
+        const nf = f - dt * 5.0 * w;
+        foam[i] = nf > 0 ? nf : 0;
+      }
+    });
+    for (let i = foamSpots.length - 1; i >= 0; i--) {
+      const f = foamSpots[i];
+      if (Math.hypot(f.x - pointer.x, f.y - pointer.y) < 70) {
+        foamSpots.splice(i, 1);
+      }
+    }
+    if (removed) spawnCleanSparkles(40);
+    addParticles(pointer.x, pointer.y, 2, 'rgba(120, 190, 255, 0.9)', 45);
+    dirtDirty = true;
   }
 
   function applyTool(dt) {
     if (!pointer.inside) return;
-
-    if (currentTool === 'spray') {
-      const cleaner = currentCleaner;
-      if (supplies[cleaner] <= 0.01) {
-        showToast('清洗剂不足');
-        return;
-      }
-      supplies[cleaner] = Math.max(0, supplies[cleaner] - 12 * dt);
-      const foamRate = cleaner === 'degreaser' ? 9 : (cleaner === 'mold' ? 4 : 3);
-      foamResidual = Math.min(100, foamResidual + foamRate * dt);
-
-      foamSpawnTimer += dt;
-      if (foamSpawnTimer > 0.07 && foamSpots.length < 180) {
-        foamSpawnTimer = 0;
-        foamSpots.push({
-          x: pointer.x + (Math.random() - 0.5) * 30,
-          y: pointer.y + (Math.random() - 0.5) * 30,
-          r: 6 + Math.random() * 12,
-          alpha: 0.5 + Math.random() * 0.3
-        });
-      }
-
-      const sprayRadius = 42;
-      let mismatch = false;
-      for (const st of stains) {
-        if (st.alpha <= 0.02) continue;
-        const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
-        if (dist < st.r + sprayRadius * 0.7) {
-          const m = matchFactor(st.type, cleaner);
-          const inc = dt * 1.1 * m;
-          st.softness = Math.min(1, st.softness + inc);
-          if (m < 0.6) mismatch = true;
-        }
-      }
-      if (mismatch && performance.now() - lastMismatchToast > 1800) {
-        lastMismatchToast = performance.now();
-        showToast('这种清洗剂效果一般');
-      }
-      addParticles(pointer.x, pointer.y, 1, cleanerColors[cleaner], 20);
-    } else if (currentTool === 'brush') {
-      const brushRadius = 34;
-      for (const st of stains) {
-        if (st.alpha <= 0.02) continue;
-        const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
-        if (dist < st.r + brushRadius * 0.5) {
-          const eff = 0.05 + 0.95 * st.softness;
-          cleanStain(st, dt * 0.32 * eff);
-        }
-      }
-      addParticles(pointer.x, pointer.y, 1, 'rgba(255, 255, 255, 0.85)', 30);
-    } else if (currentTool === 'water') {
-      if (water <= 0.01) {
-        showToast('水量不足');
-        return;
-      }
-      water = Math.max(0, water - 18 * dt);
-      foamResidual = Math.max(0, foamResidual - 32 * dt);
-
-      for (let i = foamSpots.length - 1; i >= 0; i--) {
-        const f = foamSpots[i];
-        if (Math.hypot(f.x - pointer.x, f.y - pointer.y) < 70) {
-          foamSpots.splice(i, 1);
-        }
-      }
-
-      const waterRadius = 60;
-      for (const st of stains) {
-        if (st.alpha <= 0.02) continue;
-        const dist = Math.hypot(pointer.x - st.x, pointer.y - st.y);
-        if (dist < st.r + waterRadius * 0.6) {
-          const eff = 0.06 + 0.94 * st.softness;
-          cleanStain(st, dt * 0.48 * eff);
-        }
-      }
-      addParticles(pointer.x, pointer.y, 2, 'rgba(120, 190, 255, 0.9)', 45);
-    }
+    trackTutorial(dt);
+    if (currentTool === 'spray') applySpray(dt);
+    else if (currentTool === 'brush') applyBrush(dt);
+    else if (currentTool === 'water') applyWater(dt);
   }
 
   function updateParticles(dt) {
@@ -1209,37 +1471,49 @@
   function levelComplete() {
     state = 'levelComplete';
     pointer.down = false;
-    const clean = computeClean();
-    const timeRatio = totalTime > 0 ? timeLeft / totalTime : 0;
-    const initTotal = initialSupplies.neutral + initialSupplies.degreaser + initialSupplies.mold;
-    const leftTotal = supplies.neutral + supplies.degreaser + supplies.mold;
-    const saveRatio = initTotal > 0 ? leftTotal / initTotal : 1;
-    const foamScore = Math.max(0, 100 - foamResidual);
-    const score = Math.round(
-      clean * 0.6 +
-      timeRatio * 100 * 0.25 +
-      saveRatio * 100 * 0.1 +
-      foamScore * 0.05
-    );
-    let grade = 'C';
-    if (score >= 90) grade = 'S';
-    else if (score >= 80) grade = 'A';
-    else if (score >= 70) grade = 'B';
+    if (tutorial) tutorial.done = true;
+    updateGuide();
+    const cfg = currentConfig;
+    const stats = computeStats();
+    foamResidual = stats.foam;
+    const clean = stats.clean;
+    updateUI(clean);
 
-    const body = `
-      <div class="result">
-        <div class="grade grade-${grade}">${grade}</div>
-        <div class="result-list">
-          <div class="result-row"><span>评分</span><b>${score}</b></div>
-          <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
-          <div class="result-row"><span>剩余时间</span><b>${Math.ceil(timeLeft)} 秒</b></div>
-          <div class="result-row"><span>清洗剂剩余</span><b>${Math.round(saveRatio * 100)}%</b></div>
-          <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
-        </div>
-      </div>`;
+    let body;
+    if (cfg.tutorial) {
+      body = `
+        <div class="result">
+          <div class="grade grade-A">✓</div>
+          <div class="result-list">
+            <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
+            <div class="result-row"><span>用时</span><b>${formatTime(elapsed)}</b></div>
+            <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
+          </div>
+        </div>`;
+    } else {
+      const timeScore = Math.max(0, 100 - Math.max(0, elapsed - cfg.parTime) / cfg.parTime * 100);
+      const foamScore = Math.max(0, 100 - foamResidual);
+      const score = Math.round(clean * 0.7 + timeScore * 0.15 + foamScore * 0.15);
+      let grade = 'C';
+      if (score >= 90) grade = 'S';
+      else if (score >= 80) grade = 'A';
+      else if (score >= 70) grade = 'B';
+      body = `
+        <div class="result">
+          <div class="grade grade-${grade}">${grade}</div>
+          <div class="result-list">
+            <div class="result-row"><span>评分</span><b>${score}</b></div>
+            <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
+            <div class="result-row"><span>用时</span><b>${formatTime(elapsed)}</b></div>
+            <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
+          </div>
+        </div>`;
+    }
 
     if (levelIndex < levelConfigs.length - 1) {
-      showModal(`第 ${levelIndex + 1} 关完成`, body, '下一关', () => {
+      const next = levelConfigs[levelIndex + 1];
+      const nextLabel = cfg.tutorial && !next.tutorial ? '进入正式关卡' : '下一关';
+      showModal(cfg.tutorial ? '教学完成' : `${cfg.label}完成`, body, nextLabel, () => {
         levelIndex++;
         initLevel(levelIndex);
       });
@@ -1250,17 +1524,6 @@
       });
     }
     victoryChime();
-  }
-
-  function gameOver() {
-    state = 'gameOver';
-    pointer.down = false;
-    const clean = computeClean();
-    const body = `<p class="modal-hint">时间到了，清洁度 ${clean.toFixed(1)}%，目标 ${currentConfig.target}%。</p>`;
-    showModal('时间到', body, '重新开始', () => {
-      initLevel(levelIndex);
-    });
-    beep(220, 0.18, 'sawtooth');
   }
 
   function pauseGame() {
@@ -1289,28 +1552,19 @@
       return;
     }
 
-    timeLeft -= dt;
-    if (timeLeft <= 0) {
-      timeLeft = 0;
-      if (computeClean() >= currentConfig.target) levelComplete();
-      else gameOver();
-      return;
-    }
+    elapsed += dt;
 
     if (pointer.down && pointer.inside) {
       applyTool(dt);
     }
 
-    for (const st of stains) {
-      if (st.softness > 0) {
-        st.softness = Math.max(0, st.softness - 0.01 * dt);
-      }
-    }
-
     updateParticles(dt);
 
-    const clean = computeClean();
-    if (clean >= currentConfig.target) {
+    const stats = computeStats();
+    foamResidual = stats.foam;
+    if (tutorial) advanceTutorial(stats);
+
+    if (stats.clean >= currentConfig.target && (!tutorial || tutorial.done)) {
       levelComplete();
       return;
     }
@@ -1318,7 +1572,7 @@
     uiAccum += dt;
     if (uiAccum >= 0.08) {
       uiAccum = 0;
-      updateUI(clean);
+      updateUI(stats.clean);
     }
   }
 
@@ -1340,35 +1594,15 @@
     ctx.restore();
   }
 
-  function drawStains() {
+  function drawSurface() {
     ctx.save();
     roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 26);
     ctx.clip();
 
-    for (const st of stains) {
-      if (st.alpha <= 0.01) continue;
-      const sprite = stainSprites[st.type] || stainSprites.stain;
-      const rr = st.r * 1.35;
-      ctx.globalAlpha = st.alpha;
-      ctx.drawImage(sprite, st.x - rr, st.y - rr, rr * 2, rr * 2);
-      ctx.globalAlpha = st.alpha * 0.82;
-      for (const b of st.blobs) {
-        const br = b.r * 1.5;
-        ctx.drawImage(sprite, st.x + b.dx - br, st.y + b.dy - br, br * 2, br * 2);
-      }
-      if (st.softness > 0.15) {
-        ctx.globalAlpha = st.alpha * st.softness * 0.75;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 7]);
-        ctx.beginPath();
-        ctx.arc(st.x, st.y, st.r + 6, 0, TAU);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
+    if (dirtDirty) rebuildDirtLayer();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(dirtCanvas, CARPET.x, CARPET.y, CARPET.w, CARPET.h);
 
-    ctx.globalAlpha = 1;
     for (const f of foamSpots) {
       ctx.globalAlpha = f.alpha;
       const fr = f.r * 1.3;
@@ -1428,7 +1662,7 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.drawImage(backgroundLayer, 0, 0, W, H);
-    drawStains();
+    drawSurface();
     drawPointer();
   }
 
@@ -1490,9 +1724,9 @@
     pointer.down = false;
   });
 
-  function setTool(tool) {
+  function setTool(tool, silent) {
     currentTool = tool;
-    beep(toolFreqs[tool]);
+    if (!silent) beep(toolFreqs[tool]);
     updateUI();
   }
 
