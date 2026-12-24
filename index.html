@@ -32,7 +32,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   #app {
-    max-width: 1040px;
+    max-width: 1160px;
     margin: 0 auto;
     padding: 16px;
   }
@@ -105,6 +105,8 @@
     font-variant-numeric: tabular-nums;
   }
   .value.caution { color: #d97706; }
+  .value.warn { color: #dc2626; }
+  .stat-coin .value { color: #b45309; }
   .progress-row {
     grid-column: 1 / -1;
     display: flex;
@@ -163,7 +165,7 @@
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 8 / 5;
+    aspect-ratio: 5 / 3;
     border-radius: 12px;
     background: #eef2f7;
     touch-action: none;
@@ -191,16 +193,13 @@
     transform: translate(-50%, 0);
   }
   #guide {
-    position: absolute;
-    left: 50%;
-    bottom: 26px;
-    transform: translateX(-50%);
-    z-index: 4;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    max-width: calc(100% - 44px);
+    width: fit-content;
+    max-width: 100%;
+    margin: 10px auto 0;
     padding: 8px 14px 8px 8px;
     border-radius: 16px;
     background: rgba(15, 23, 42, 0.84);
@@ -386,8 +385,12 @@
     font-size: 12px;
     font-weight: 600;
   }
+  .modal-btn-row {
+    display: flex;
+    gap: 10px;
+  }
   #modalBtn {
-    width: 100%;
+    flex: 1;
     padding: 12px 20px;
     border-radius: 12px;
     background: var(--primary);
@@ -399,6 +402,27 @@
   #modalBtn:hover {
     background: var(--primary-dark);
     border-color: var(--primary-dark);
+  }
+  #modalBtn2 {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #334155;
+    font-size: 14px;
+  }
+  #modalBtn2:hover {
+    background: #f8fafc;
+  }
+  #modalBtn2.hidden {
+    display: none;
+  }
+  .modal-reward-note {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #b45309;
   }
   .result {
     display: flex;
@@ -460,6 +484,322 @@
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
+  #panel {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  #panel.hidden {
+    display: none;
+  }
+  .panel-box {
+    display: flex;
+    flex-direction: column;
+    width: min(880px, 100%);
+    max-height: min(88vh, 880px);
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+    animation: pop-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px 12px;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .panel-head-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wallet-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff7e6;
+    color: #b45309;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  #panelClose {
+    padding: 8px 14px;
+  }
+  .panel-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 22px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-tabs:empty {
+    display: none;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #dbe4ef;
+    background: #ffffff;
+    color: #475569;
+    font-weight: 700;
+  }
+  .tab-btn.active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+  .panel-body {
+    padding: 16px 22px 22px;
+    overflow-y: auto;
+  }
+  .panel-notice {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #b45309;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .panel-section-title {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .shop-card,
+  .upgrade-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    background: #fbfdff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .shop-card h3,
+  .upgrade-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .shop-card .sub,
+  .upgrade-card .sub {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .upgrade-card .sub {
+    min-height: 38px;
+  }
+  .shop-card .have {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .shop-card .packs {
+    display: grid;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .buy-btn {
+    width: 100%;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: #ffffff;
+    font-weight: 700;
+  }
+  .buy-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .buy-btn .price,
+  .upgrade-card .price {
+    color: #b45309;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .quick-buy {
+    margin-bottom: 14px;
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #047857;
+  }
+  .quick-buy:hover {
+    background: #d1fae5;
+    border-color: #34d399;
+  }
+  .pips {
+    display: flex;
+    gap: 4px;
+  }
+  .pip {
+    width: 18px;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+  }
+  .pip.on {
+    background: #2563eb;
+  }
+  .upgrade-card .action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    font-size: 13px;
+  }
+  .skin-card .preview {
+    height: 54px;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .skin-card .preview.foam {
+    display: grid;
+    place-items: center;
+    background: #eff6ff;
+  }
+  .skin-card .foam-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.65);
+  }
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .level-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px;
+    border-radius: 16px;
+    text-align: left;
+    white-space: normal;
+  }
+  .level-card .lv-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .level-card .lv-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .level-card .lv-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .level-card .lv-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    color: #64748b;
+  }
+  .level-card .tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+  .level-card .tag.timed {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+  .level-card .tag.coin {
+    background: #fff7e6;
+    color: #b45309;
+  }
+  .level-card .grade-chip {
+    font-size: 18px;
+    font-weight: 900;
+    color: #b45309;
+  }
+  .level-card.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: #f8fafc;
+  }
+  .level-card.cleared {
+    border-color: #bbf7d0;
+    background: #f6fef9;
+  }
+  .level-card.endless {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #eef2ff, #faf5ff);
+    border-color: #c7d2fe;
+  }
+  .panel-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  .danger-link {
+    padding: 6px 4px;
+    border: none;
+    background: none;
+    color: #94a3b8;
+    font-size: 12px;
+    text-decoration: underline;
+  }
+  .danger-link:hover {
+    background: none;
+    color: #dc2626;
+  }
+  @media (max-width: 640px) {
+    .panel-head { padding: 14px 16px 10px; }
+    .panel-tabs { padding: 0 16px 10px; }
+    .panel-body { padding: 12px 16px 16px; }
+    .panel-box { max-height: 92vh; }
+    .level-grid { grid-template-columns: 1fr 1fr; }
+    .shop-grid { grid-template-columns: 1fr; }
+    .modal-btn-row { flex-direction: column; }
+    #modalBtn2 { width: 100%; }
+  }
+  @media (max-width: 440px) {
+    .level-grid { grid-template-columns: 1fr; }
+  }
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -476,7 +816,7 @@
     .controls { gap: 10px; }
     button { padding: 8px 10px; font-size: 12px; }
     .stat { padding: 5px 8px; font-size: 12px; }
-    #guide { bottom: 20px; font-size: 12px; }
+    #guide { margin-top: 8px; font-size: 12px; }
   }
   @media (max-width: 420px) {
     .result { flex-direction: column; gap: 12px; text-align: center; }
@@ -501,9 +841,11 @@
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><span class="label">用时</span><span class="value" id="timeVal">0s</span></div>
+      <div class="stat stat-coin"><span class="label">金币</span><span class="value" id="coinVal">60</span></div>
+      <div class="stat"><span class="label" id="timeLabel">用时</span><span class="value" id="timeVal">0s</span></div>
       <div class="stat"><span class="label">泡沫残留</span><span class="value" id="foamVal">0%</span></div>
-      <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">清洗剂喷壶</span></div>
+      <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">500</span></div>
+      <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">刷子</span></div>
       <div class="stat"><span class="label">清洗剂</span><span class="value" id="cleanerVal">中性清洁剂</span></div>
     </div>
     <div class="progress-row">
@@ -519,7 +861,7 @@
   </header>
 
   <main id="canvasWrap">
-    <canvas id="gameCanvas" width="800" height="500" aria-label="地毯清洗区域"></canvas>
+    <canvas id="gameCanvas" width="1000" height="600" aria-label="地毯清洗区域"></canvas>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="guide" class="hidden" role="status" aria-live="polite">
       <span class="guide-badge">教学</span>
@@ -537,27 +879,46 @@
         <button id="btnSpray" title="快捷键 3" aria-pressed="false">3 清洗剂喷壶</button>
       </div>
       <div class="group">
-        <span class="group-title">清洗剂 · 不限量</span>
-        <button id="btnNeutral" title="快捷键 Q · 适合泥垢" aria-pressed="false">中性</button>
-        <button id="btnDegreaser" title="快捷键 W · 适合油垢" aria-pressed="false">去油</button>
-        <button id="btnMold" title="快捷键 E · 适合霉斑" aria-pressed="false">除霉</button>
+        <span class="group-title">清洗剂</span>
+        <button id="btnNeutral" title="快捷键 Q · 适合泥垢" aria-pressed="false">中性(120)</button>
+        <button id="btnDegreaser" title="快捷键 W · 适合油垢" aria-pressed="false">去油(40)</button>
+        <button id="btnMold" title="快捷键 E · 适合霉斑" aria-pressed="false">除霉(20)</button>
       </div>
       <div class="group">
         <span class="group-title">控制</span>
         <button id="btnPause" class="control" title="快捷键 空格">暂停</button>
         <button id="btnRestart" class="control">重新开始</button>
+        <button id="btnShop" class="control">商店</button>
+        <button id="btnLevels" class="control">关卡</button>
         <button id="btnMute" class="control" aria-pressed="false">声音:开</button>
       </div>
     </div>
-    <div class="hint">按住画布拖动清洗 · 清洁剂和水都不限量，放心用 · 1 / 2 / 3 工具 · Q / W / E 清洁剂 · 空格暂停</div>
+    <div class="hint">按住画布拖动清洗 · 刷子免费，清洁剂和水需用金币在商店补给 · 1 / 2 / 3 工具 · Q / W / E 清洁剂 · 空格暂停</div>
   </section>
+</div>
+
+<div id="panel" class="hidden" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="panel-box">
+    <div class="panel-head">
+      <h2 id="panelTitle">商店</h2>
+      <div class="panel-head-right">
+        <span class="wallet-chip" id="panelWallet">金币 0</span>
+        <button id="panelClose" class="control">关闭</button>
+      </div>
+    </div>
+    <div class="panel-tabs" id="panelTabs"></div>
+    <div class="panel-body" id="panelBody"></div>
+  </div>
 </div>
 
 <div id="modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-box">
     <h2 id="modalTitle">标题</h2>
     <div id="modalBody"></div>
-    <button id="modalBtn">开始</button>
+    <div class="modal-btn-row">
+      <button id="modalBtn">开始</button>
+      <button id="modalBtn2" class="hidden">关卡选择</button>
+    </div>
   </div>
 </div>
 
@@ -565,19 +926,28 @@
 (() => {
   'use strict';
 
+  // ---------- 基础常量与 DOM ----------
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const W = 800;
-  const H = 500;
-  const CARPET = { x: 40, y: 60, w: 720, h: 380 };
+  const W = 1000;
+  const H = 600;
+  const CARPET = { x: 22, y: 22, w: 956, h: 552 };
+  const CARPET_RADIUS = 28;
   const TAU = Math.PI * 2;
   const MAX_PARTICLES = 360;
   const MAX_FOAM_SPOTS = 240;
+  const SAVE_KEY = 'carpet-cleaning-save-v2';
+  const TUTORIAL_STORAGE_KEY = 'carpet-cleaning-tutorials-v1';
+  const SPRAY_USE_PER_SEC = 6;
+  const WATER_USE_PER_SEC = 10;
 
   const levelVal = document.getElementById('levelVal');
+  const coinVal = document.getElementById('coinVal');
+  const timeLabel = document.getElementById('timeLabel');
   const timeVal = document.getElementById('timeVal');
   const cleanVal = document.getElementById('cleanVal');
   const foamVal = document.getElementById('foamVal');
+  const waterVal = document.getElementById('waterVal');
   const toolVal = document.getElementById('toolVal');
   const cleanerVal = document.getElementById('cleanerVal');
   const cleanBar = document.getElementById('cleanBar');
@@ -594,13 +964,23 @@
   const btnMold = document.getElementById('btnMold');
   const btnPause = document.getElementById('btnPause');
   const btnRestart = document.getElementById('btnRestart');
+  const btnShop = document.getElementById('btnShop');
+  const btnLevels = document.getElementById('btnLevels');
   const btnMute = document.getElementById('btnMute');
 
   const modal = document.getElementById('modal');
   const modalTitle = document.getElementById('modalTitle');
   const modalBody = document.getElementById('modalBody');
   const modalBtn = document.getElementById('modalBtn');
+  const modalBtn2 = document.getElementById('modalBtn2');
   const toast = document.getElementById('toast');
+
+  const panel = document.getElementById('panel');
+  const panelTitle = document.getElementById('panelTitle');
+  const panelWallet = document.getElementById('panelWallet');
+  const panelTabs = document.getElementById('panelTabs');
+  const panelBody = document.getElementById('panelBody');
+  const panelClose = document.getElementById('panelClose');
 
   const toolNames = {
     brush: '刷子',
@@ -622,14 +1002,94 @@
   const toolButtons = { brush: btnBrush, water: btnWater, spray: btnSpray };
   const cleanerButtons = { neutral: btnNeutral, degreaser: btnDegreaser, mold: btnMold };
 
-  const levelConfigs = [
+  // ---------- 外观皮肤（只改外观，不影响自动清洁） ----------
+  const CARPET_SKINS = [
     {
+      id: 'sand', name: '暖沙', price: 0,
+      colors: {
+        top: '#f8ecdb', mid: '#efdcb9', bottom: '#e1c79d',
+        weave: 'rgba(110, 80, 45, 0.08)', fiberLight: 'rgba(255, 255, 255, 0.36)', fiberDark: 'rgba(90, 65, 35, 0.08)',
+        inner: 'rgba(110, 80, 45, 0.34)', innerLight: 'rgba(255, 255, 255, 0.44)',
+        edge: 'rgba(90, 65, 35, 0.36)', fringe: 'rgba(120, 92, 55, 0.62)', shadow: 'rgba(15, 23, 42, 0.26)'
+      }
+    },
+    {
+      id: 'ocean', name: '海盐蓝', price: 60,
+      colors: {
+        top: '#eef8fe', mid: '#d9edf9', bottom: '#c1dff3',
+        weave: 'rgba(30, 90, 140, 0.08)', fiberLight: 'rgba(255, 255, 255, 0.42)', fiberDark: 'rgba(30, 80, 130, 0.08)',
+        inner: 'rgba(30, 90, 140, 0.32)', innerLight: 'rgba(255, 255, 255, 0.5)',
+        edge: 'rgba(30, 80, 130, 0.34)', fringe: 'rgba(55, 110, 160, 0.62)', shadow: 'rgba(15, 23, 42, 0.26)'
+      }
+    },
+    {
+      id: 'sakura', name: '樱花粉', price: 70,
+      colors: {
+        top: '#fff2f6', mid: '#fce0e9', bottom: '#f4c8d7',
+        weave: 'rgba(150, 60, 95, 0.07)', fiberLight: 'rgba(255, 255, 255, 0.44)', fiberDark: 'rgba(150, 60, 95, 0.07)',
+        inner: 'rgba(160, 70, 105, 0.3)', innerLight: 'rgba(255, 255, 255, 0.5)',
+        edge: 'rgba(160, 70, 105, 0.32)', fringe: 'rgba(170, 95, 125, 0.6)', shadow: 'rgba(15, 23, 42, 0.24)'
+      }
+    },
+    {
+      id: 'mint', name: '薄荷绿', price: 70,
+      colors: {
+        top: '#effdf4', mid: '#d9f5e5', bottom: '#bde9d3',
+        weave: 'rgba(30, 110, 75, 0.07)', fiberLight: 'rgba(255, 255, 255, 0.46)', fiberDark: 'rgba(30, 100, 70, 0.07)',
+        inner: 'rgba(30, 110, 75, 0.3)', innerLight: 'rgba(255, 255, 255, 0.5)',
+        edge: 'rgba(30, 100, 70, 0.32)', fringe: 'rgba(70, 130, 100, 0.6)', shadow: 'rgba(15, 23, 42, 0.24)'
+      }
+    }
+  ];
+  const CARPET_SKIN_MAP = Object.fromEntries(CARPET_SKINS.map((s) => [s.id, s]));
+  const FOAM_SKINS = [
+    { id: 'milk', name: '奶油白', price: 0, r: 236, g: 246, b: 255 },
+    { id: 'mint', name: '薄荷泡沫', price: 45, r: 210, g: 250, b: 234 },
+    { id: 'peach', name: '蜜桃泡沫', price: 45, r: 255, g: 224, b: 238 },
+    { id: 'starlight', name: '星夜泡沫', price: 65, r: 214, g: 220, b: 255 }
+  ];
+  const FOAM_SKIN_MAP = Object.fromEntries(FOAM_SKINS.map((s) => [s.id, s]));
+
+  // ---------- 手动工具升级 ----------
+  const UPGRADE_DEFS = [
+    { id: 'brushPower', name: '刷洗力度', desc: '刷子去污速度 +20% / 级', max: 4, costs: [40, 80, 140, 220] },
+    { id: 'brushRange', name: '刷毛范围', desc: '刷子覆盖范围 +8px / 级', max: 3, costs: [50, 100, 170] },
+    { id: 'sprayPower', name: '喷雾软化', desc: '喷壶软化污渍速度 +20% / 级', max: 4, costs: [45, 85, 150, 230] },
+    { id: 'sprayRange', name: '喷雾范围', desc: '喷壶覆盖范围 +9px / 级', max: 3, costs: [50, 100, 170] },
+    { id: 'sprayEco', name: '省料喷头', desc: '喷壶清洁剂消耗 -15% / 级', max: 3, costs: [55, 110, 180] },
+    { id: 'waterPower', name: '水枪水压', desc: '高压水枪去污速度 +20% / 级', max: 4, costs: [45, 90, 150, 230] },
+    { id: 'waterRange', name: '水枪范围', desc: '高压水枪覆盖范围 +11px / 级', max: 3, costs: [55, 110, 180] },
+    { id: 'waterEco', name: '节水阀门', desc: '高压水枪耗水量 -15% / 级', max: 3, costs: [55, 110, 180] },
+    { id: 'rinsePower', name: '泡沫冲洗', desc: '水枪冲掉泡沫速度 +25% / 级', max: 3, costs: [35, 70, 120] }
+  ];
+  const UPGRADE_MAP = Object.fromEntries(UPGRADE_DEFS.map((d) => [d.id, d]));
+
+  // ---------- 消耗补给 ----------
+  const SUPPLY_NAMES = { neutral: '中性清洁剂', degreaser: '去油清洁剂', mold: '除霉清洁剂', water: '清水' };
+  const SUPPLY_COLORS = { neutral: '#4ade80', degreaser: '#fbbf24', mold: '#2dd4bf', water: '#60a5fa' };
+  const SUPPLY_DESCS = {
+    neutral: '对付普通泥垢与灰尘，喷壶默认清洁剂。',
+    degreaser: '对付深色油垢，软化更快，单价稍高。',
+    mold: '对付绿色霉斑，软化更快，单价稍高。',
+    water: '高压水枪专用；喷壶不需要水。'
+  };
+  const SUPPLY_PACKS = {
+    water: { small: { label: '小桶', add: 300, price: 12 }, large: { label: '大桶', add: 1000, price: 34 } },
+    neutral: { small: { label: '小瓶', add: 80, price: 14 }, large: { label: '大瓶', add: 240, price: 36 } },
+    degreaser: { small: { label: '小瓶', add: 80, price: 20 }, large: { label: '大瓶', add: 240, price: 54 } },
+    mold: { small: { label: '小瓶', add: 80, price: 22 }, large: { label: '大瓶', add: 240, price: 60 } }
+  };
+
+  // ---------- 教学关卡（每种只出现一次） ----------
+  const tutorialConfigs = [
+    {
+      id: 'spray-brush',
       tutorial: true,
       label: '教学 1',
       name: '教学 1 · 喷一喷，刷一刷',
       target: 8,
       parTime: 35,
-      hint: '污渍喷湿软化后，刷起来会轻松很多。',
+      hint: '污渍喷湿软化后，刷起来会轻松很多。教学关卡不消耗清洁剂和水。',
       dirt: { patches: [] },
       steps: [
         { tool: 'spray', needTime: 0.5, needSoft: 0.12, prompt: '按住画布拖动，用喷壶把一大片污渍喷湿' },
@@ -637,52 +1097,488 @@
       ]
     },
     {
+      id: 'water-rinse',
       tutorial: true,
       label: '教学 2',
       name: '教学 2 · 冲一冲，亮晶晶',
       target: 20,
       parTime: 35,
-      hint: '这块地毯已经预先软化过啦。先喷些泡沫，再用高压水枪冲干净。',
+      hint: '这块地毯已经预先软化过啦。先喷些泡沫，再用高压水枪冲干净。教学关卡不消耗库存。',
       presoak: true,
       dirt: { patches: [] },
       steps: [
         { tool: 'spray', needTime: 0.8, prompt: '按住画布拖动，用喷壶在污渍上多喷一些泡沫' },
         { tool: 'water', needClean: true, prompt: '已切换到高压水枪，按住把泡沫和污渍冲干净' }
       ]
-    },
-    {
-      label: '第 1 关',
-      name: '第 1 关 · 泥泞地毯',
-      target: 90,
-      parTime: 50,
-      hint: '整块地毯都蒙上了泥垢。用喷壶喷湿软化，再用刷子或高压水枪清洗。',
-      dirt: { patches: [] }
-    },
-    {
-      label: '第 2 关',
-      name: '第 2 关 · 厨房油污',
-      target: 92,
-      parTime: 65,
-      hint: '深色的是油垢，用「去油」清洁剂更容易软化；其余泥垢用中性清洁剂即可。',
-      dirt: { patches: [{ kind: 'oil', count: 7, radius: [32, 64] }] }
-    },
-    {
-      label: '第 3 关',
-      name: '第 3 关 · 潮湿霉斑',
-      target: 95,
-      parTime: 80,
-      hint: '绿色霉斑用「除霉」清洁剂，深色油垢用「去油」清洁剂。清洁剂和水都不限量，放心用。',
-      dirt: {
-        patches: [
-          { kind: 'oil', count: 5, radius: [30, 55] },
-          { kind: 'mold', count: 8, radius: [28, 56] }
-        ]
-      }
     }
   ];
 
-  // ---------- 污渍网格：整块地毯由可逐格清洁的污垢覆盖 ----------
-  const CELL = 3;
+  // ---------- 主线：4 个房间主题 × 3 档难度 ----------
+  const mainLevels = [
+    {
+      label: '第 1 关', name: '第 1 关 · 客厅泥泞', target: 85, parTime: 35, timeLimit: 0,
+      hardness: 1, reward: 40, firstClearBonus: 20,
+      hint: '整块地毯都蒙上了厚泥垢。喷壶喷湿软化后再刷洗；刷子免费，清洁剂和水会消耗库存。',
+      dirt: { patches: [] }
+    },
+    {
+      label: '第 2 关', name: '第 2 关 · 灰尘角落', target: 86, parTime: 37, timeLimit: 0,
+      hardness: 1.08, reward: 46, firstClearBonus: 20,
+      hint: '泥垢更顽固了一些。喷湿软化后再洗，会省力很多。',
+      dirt: { patches: [] }
+    },
+    {
+      label: '第 3 关', name: '第 3 关 · 顽固泥印', target: 87, parTime: 40, timeLimit: 0,
+      hardness: 1.16, reward: 52, firstClearBonus: 25,
+      hint: '泥印更厚了，刷洗时在脏的地方多停留一会儿。通关后解锁无尽挑战。',
+      dirt: { patches: [] }
+    },
+    {
+      label: '第 4 关', name: '第 4 关 · 厨房油污', target: 88, parTime: 43, timeLimit: 0,
+      hardness: 1.22, reward: 58, firstClearBonus: 25,
+      hint: '深色的是油垢，用「去油」清洁剂更容易软化；普通泥垢用中性清洁剂即可。',
+      dirt: { patches: [{ kind: 'oil', count: 6, radius: [36, 64] }] }
+    },
+    {
+      label: '第 5 关', name: '第 5 关 · 灶台重油', target: 89, parTime: 46, timeLimit: 0,
+      hardness: 1.3, reward: 64, firstClearBonus: 30,
+      hint: '油垢更多了。去油清洁剂虽然贵一点，但对付油垢更高效。',
+      dirt: { patches: [{ kind: 'oil', count: 10, radius: [38, 70] }] }
+    },
+    {
+      label: '第 6 关', name: '第 6 关 · 油烟弥漫', target: 90, parTime: 50, timeLimit: 0,
+      hardness: 1.38, reward: 70, firstClearBonus: 30,
+      hint: '整间厨房都是油污。出发前先看看库存，别做到一半没清洁剂啦。',
+      dirt: { patches: [{ kind: 'oil', count: 14, radius: [38, 76] }] }
+    },
+    {
+      label: '第 7 关', name: '第 7 关 · 浴室霉斑', target: 91, parTime: 54, timeLimit: 95,
+      hardness: 1.46, reward: 80, firstClearBonus: 35,
+      hint: '绿色霉斑用「除霉」清洁剂。从这一关开始有倒计时；超时也没关系，可以无限重试。',
+      dirt: { patches: [{ kind: 'oil', count: 6, radius: [34, 62] }, { kind: 'mold', count: 8, radius: [32, 62] }] }
+    },
+    {
+      label: '第 8 关', name: '第 8 关 · 角落霉垢', target: 92, parTime: 58, timeLimit: 100,
+      hardness: 1.55, reward: 88, firstClearBonus: 35,
+      hint: '霉斑和油垢混在一起，选对清洁剂再喷。升级喷雾和水枪会轻松不少。',
+      dirt: { patches: [{ kind: 'oil', count: 8, radius: [36, 66] }, { kind: 'mold', count: 12, radius: [32, 64] }] }
+    },
+    {
+      label: '第 9 关', name: '第 9 关 · 水垢霉层', target: 93, parTime: 62, timeLimit: 105,
+      hardness: 1.64, reward: 96, firstClearBonus: 40,
+      hint: '霉层更厚了，水枪冲洗前记得先喷除霉清洁剂。',
+      dirt: { patches: [{ kind: 'oil', count: 10, radius: [36, 68] }, { kind: 'mold', count: 16, radius: [32, 68] }] }
+    },
+    {
+      label: '第 10 关', name: '第 10 关 · 全屋大扫除', target: 94, parTime: 66, timeLimit: 110,
+      hardness: 1.74, reward: 105, firstClearBonus: 40,
+      hint: '全屋最脏的地方都在这里了。备足清洁剂和清水，再开始限时挑战。',
+      dirt: { patches: [{ kind: 'oil', count: 12, radius: [36, 70] }, { kind: 'mold', count: 16, radius: [32, 66] }] }
+    },
+    {
+      label: '第 11 关', name: '第 11 关 · 顽固陈垢', target: 95, parTime: 72, timeLimit: 115,
+      hardness: 1.84, reward: 115, firstClearBonus: 45,
+      hint: '陈年污垢需要更多耐心。工具升级会让清洁更轻松。',
+      dirt: { patches: [{ kind: 'oil', count: 14, radius: [38, 72] }, { kind: 'mold', count: 18, radius: [34, 70] }] }
+    },
+    {
+      label: '第 12 关', name: '第 12 关 · 终极清洁', target: 96, parTime: 78, timeLimit: 125,
+      hardness: 1.95, reward: 130, firstClearBonus: 50,
+      hint: '最后一块地毯！合理分配清洁剂，在限时内让它焕然一新。',
+      dirt: { patches: [{ kind: 'oil', count: 16, radius: [38, 78] }, { kind: 'mold', count: 20, radius: [34, 72] }] }
+    }
+  ];
+
+  function makeEndlessConfig(wave) {
+    const w = Math.max(1, Math.floor(wave));
+    const k = Math.min(w, 24);
+    const timeLimit = Math.max(55, 100 - Math.floor(k / 2) * 3);
+    return {
+      endless: true,
+      label: `无尽 ${w}`,
+      name: `无尽挑战 · 第 ${w} 波`,
+      target: Math.min(97, 86 + Math.floor(k / 2)),
+      parTime: Math.round(timeLimit * 0.72),
+      timeLimit,
+      hardness: Math.min(3.2, 1.18 + k * 0.09),
+      reward: 38 + w * 8,
+      firstClearBonus: 0,
+      hint: `难度随波次递增，金币按波结算。本波目标 ${Math.min(97, 86 + Math.floor(k / 2))}%，限时 ${timeLimit} 秒。`,
+      dirt: {
+        patches: [
+          { kind: 'oil', count: 4 + Math.floor(k / 2), radius: [36, 76] },
+          { kind: 'mold', count: 2 + Math.ceil(k / 1.5), radius: [32, 70] }
+        ]
+      }
+    };
+  }
+
+  // ---------- 本地存档 ----------
+  function makeDefaultSave() {
+    return {
+      coins: 60,
+      stock: { neutral: 120, degreaser: 40, mold: 20, water: 500 },
+      upgrades: { brushPower: 0, brushRange: 0, sprayPower: 0, sprayRange: 0, sprayEco: 0, waterPower: 0, waterRange: 0, waterEco: 0, rinsePower: 0 },
+      ownedCarpet: ['sand'],
+      carpet: 'sand',
+      ownedFoam: ['milk'],
+      foam: 'milk',
+      cleared: {},
+      endlessBest: 0
+    };
+  }
+
+  function loadSave() {
+    const base = makeDefaultSave();
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return base;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return base;
+      if (Number.isFinite(Number(d.coins))) base.coins = Math.max(0, Math.floor(Number(d.coins)));
+      if (d.stock && typeof d.stock === 'object') {
+        for (const k of Object.keys(base.stock)) {
+          if (Number.isFinite(Number(d.stock[k]))) base.stock[k] = Math.max(0, Math.floor(Number(d.stock[k])));
+        }
+      }
+      if (d.upgrades && typeof d.upgrades === 'object') {
+        for (const def of UPGRADE_DEFS) {
+          if (Number.isFinite(Number(d.upgrades[def.id]))) base.upgrades[def.id] = Math.max(0, Math.min(def.max, Math.floor(Number(d.upgrades[def.id]))));
+        }
+      }
+      const ownedCarpet = Array.isArray(d.ownedCarpet) ? d.ownedCarpet.filter((id) => CARPET_SKIN_MAP[id]) : [];
+      base.ownedCarpet = [...new Set(['sand', ...ownedCarpet])];
+      base.carpet = base.ownedCarpet.includes(d.carpet) ? d.carpet : 'sand';
+      const ownedFoam = Array.isArray(d.ownedFoam) ? d.ownedFoam.filter((id) => FOAM_SKIN_MAP[id]) : [];
+      base.ownedFoam = [...new Set(['milk', ...ownedFoam])];
+      base.foam = base.ownedFoam.includes(d.foam) ? d.foam : 'milk';
+      if (d.cleared && typeof d.cleared === 'object') {
+        for (const [key, rec] of Object.entries(d.cleared)) {
+          const idx = Number(key);
+          if (!Number.isInteger(idx) || idx < 0 || idx >= mainLevels.length || !rec || typeof rec !== 'object') continue;
+          base.cleared[idx] = {
+            grade: ['S', 'A', 'B', 'C'].includes(rec.grade) ? rec.grade : 'C',
+            score: Number.isFinite(Number(rec.score)) ? Math.round(Number(rec.score)) : 0,
+            clean: Number.isFinite(Number(rec.clean)) ? Math.round(Number(rec.clean) * 10) / 10 : 0,
+            time: Number.isFinite(Number(rec.time)) ? Math.max(0, Math.round(Number(rec.time))) : 0
+          };
+        }
+      }
+      if (Number.isFinite(Number(d.endlessBest))) base.endlessBest = Math.max(0, Math.floor(Number(d.endlessBest)));
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function saveGame() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch (e) {
+      // 本地存储不可用时只保留本次打开的数据
+    }
+  }
+
+  const save = loadSave();
+
+  const tutorialsDone = (() => {
+    try {
+      const raw = localStorage.getItem(TUTORIAL_STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(list) ? list : []);
+    } catch (e) {
+      return new Set();
+    }
+  })();
+
+  function markTutorialDone(id) {
+    if (!id) return;
+    tutorialsDone.add(id);
+    try {
+      localStorage.setItem(TUTORIAL_STORAGE_KEY, JSON.stringify([...tutorialsDone]));
+    } catch (e) {
+      // 本地存储不可用时至少本次打开有效
+    }
+  }
+
+  function firstTutorialPending() {
+    for (let i = 0; i < tutorialConfigs.length; i++) {
+      if (!tutorialsDone.has(tutorialConfigs[i].id)) return i;
+    }
+    return -1;
+  }
+
+  function firstMainUncleared() {
+    for (let i = 0; i < mainLevels.length; i++) {
+      if (!save.cleared[i]) return i;
+    }
+    return mainLevels.length - 1;
+  }
+
+  function isLevelUnlocked(i) {
+    return i === 0 || !!save.cleared[i - 1];
+  }
+
+  function isEndlessUnlocked() {
+    return !!save.cleared[2];
+  }
+
+  // ---------- 运行状态 ----------
+  let mode = 'level';
+  let levelIndex = 0;
+  let tutorialIndex = 0;
+  let endlessWave = 1;
+  let currentConfig = null;
+  let state = 'modal';
+  let elapsed = 0;
+  let foamResidual = 0;
+  let foamSpots = [];
+  let particles = [];
+  let currentTool = 'brush';
+  let currentCleaner = 'neutral';
+  let pointer = { x: 500, y: 300, down: false, inside: false };
+  let lastTime = performance.now();
+  let muted = false;
+  let audioCtx = null;
+  let foamSpawnTimer = 0;
+  let sparkleTimer = 0;
+  let toastTimer = null;
+  let uiAccum = 0;
+  let tutorial = null;
+  let lastCleanMark = 0;
+  let stockDirty = false;
+  let saveAccum = 0;
+  let panelView = 'levels';
+  let panelTab = 'supplies';
+  let panelNotice = '';
+  let panelQuickBuy = null;
+  let panelOnClose = null;
+  let panelPausedGame = false;
+
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function applyCanvasSize() {
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  applyCanvasSize();
+
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.lineTo(x + w - rr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr);
+    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr);
+    c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    if (s < 60) return `${s}s`;
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function equippedCarpetSkin() {
+    return CARPET_SKIN_MAP[save.carpet] || CARPET_SKINS[0];
+  }
+
+  function equippedFoamSkin() {
+    return FOAM_SKIN_MAP[save.foam] || FOAM_SKINS[0];
+  }
+
+  // ---------- 静态画布：背景 + 干净地毯 ----------
+  function makeFoamSprite() {
+    const size = 96;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const bubbles = [
+      [48, 48, 26], [28, 36, 14], [68, 34, 12],
+      [62, 62, 16], [32, 64, 12], [48, 24, 9]
+    ];
+    for (const [cx, cy, r] of bubbles) {
+      const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.9)');
+      grad.addColorStop(0.85, 'rgba(255, 255, 255, 0.68)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.1)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, TAU);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    for (const [cx, cy, r] of bubbles.slice(0, 4)) {
+      g.beginPath();
+      g.arc(cx - r * 0.35, cy - r * 0.35, r * 0.16, 0, TAU);
+      g.fill();
+    }
+    return c;
+  }
+
+  const foamSprite = makeFoamSprite();
+
+  function drawBackground(g) {
+    const base = g.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0, '#f8fafc');
+    base.addColorStop(1, '#e7edf5');
+    g.fillStyle = base;
+    g.fillRect(0, 0, W, H);
+
+    g.save();
+    g.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let x = 0; x <= W; x += 100) {
+      g.moveTo(x + 0.5, 0);
+      g.lineTo(x + 0.5, H);
+    }
+    for (let y = 0; y <= H; y += 100) {
+      g.moveTo(0, y + 0.5);
+      g.lineTo(W, y + 0.5);
+    }
+    g.stroke();
+    g.restore();
+
+    const spot = g.createRadialGradient(W / 2, H * 0.42, 70, W / 2, H * 0.42, 680);
+    spot.addColorStop(0, 'rgba(255, 255, 255, 0.62)');
+    spot.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = spot;
+    g.fillRect(0, 0, W, H);
+
+    const vig = g.createRadialGradient(W / 2, H / 2, 300, W / 2, H / 2, 800);
+    vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
+    vig.addColorStop(1, 'rgba(15, 23, 42, 0.08)');
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W, H);
+  }
+
+  function drawCarpetStatic(g) {
+    const { x, y, w, h } = CARPET;
+    const C = equippedCarpetSkin().colors;
+
+    // 地毯两端的流苏
+    g.save();
+    g.strokeStyle = C.fringe;
+    g.lineWidth = 2;
+    g.lineCap = 'round';
+    for (let yy = y + 16; yy <= y + h - 12; yy += 10) {
+      const len = 9 + (Math.floor(yy) % 5);
+      g.beginPath();
+      g.moveTo(x, yy);
+      g.lineTo(x - len, yy + 1);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(x + w, yy);
+      g.lineTo(x + w + len, yy + 1);
+      g.stroke();
+    }
+    g.restore();
+
+    // 地毯阴影
+    g.save();
+    g.shadowColor = C.shadow;
+    g.shadowBlur = 18;
+    g.shadowOffsetY = 8;
+    roundRectPath(g, x, y, w, h, CARPET_RADIUS);
+    g.fillStyle = C.mid;
+    g.fill();
+    g.restore();
+
+    // 地毯主体与织纹
+    g.save();
+    roundRectPath(g, x, y, w, h, CARPET_RADIUS);
+    g.clip();
+
+    const base = g.createLinearGradient(x, y, x + w, y + h);
+    base.addColorStop(0, C.top);
+    base.addColorStop(0.5, C.mid);
+    base.addColorStop(1, C.bottom);
+    g.fillStyle = base;
+    g.fillRect(x, y, w, h);
+
+    g.strokeStyle = C.weave;
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let xx = x + 4; xx < x + w; xx += 10) {
+      g.moveTo(xx, y);
+      g.lineTo(xx, y + h);
+    }
+    for (let yy = y + 4; yy < y + h; yy += 8) {
+      g.moveTo(x, yy);
+      g.lineTo(x + w, yy);
+    }
+    g.stroke();
+
+    const lightFibers = new Path2D();
+    const darkFibers = new Path2D();
+    for (let yy = y + 5, row = 0; yy < y + h; yy += 7, row++) {
+      for (let xx = x + 5, col = 0; xx < x + w; xx += 9, col++) {
+        const j = ((row * 7 + col * 13) % 5) - 2;
+        const path = ((row + col) % 5 === 0) ? lightFibers : darkFibers;
+        path.moveTo(xx + j, yy);
+        path.lineTo(xx + j + 3, yy + 2);
+      }
+    }
+    g.lineWidth = 1;
+    g.strokeStyle = C.fiberLight;
+    g.stroke(lightFibers);
+    g.strokeStyle = C.fiberDark;
+    g.stroke(darkFibers);
+
+    g.strokeStyle = C.inner;
+    g.lineWidth = 6;
+    roundRectPath(g, x + 20, y + 20, w - 40, h - 40, 18);
+    g.stroke();
+    g.strokeStyle = C.innerLight;
+    g.lineWidth = 2;
+    roundRectPath(g, x + 30, y + 30, w - 60, h - 60, 13);
+    g.stroke();
+
+    const sheen = g.createRadialGradient(
+      x + w * 0.32, y + h * 0.25, 20,
+      x + w * 0.32, y + h * 0.25, w * 0.75
+    );
+    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = sheen;
+    g.fillRect(x, y, w, h);
+    g.restore();
+
+    g.save();
+    roundRectPath(g, x, y, w, h, CARPET_RADIUS);
+    g.strokeStyle = C.edge;
+    g.lineWidth = 3;
+    g.stroke();
+    g.restore();
+  }
+
+  function buildStaticLayer() {
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBackground(g);
+    drawCarpetStatic(g);
+    return c;
+  }
+
+  let backgroundLayer = buildStaticLayer();
+
+  // ---------- 污渍网格：整块地毯被接近不透明的厚污垢覆盖 ----------
+  const CELL = 4;
   const COLS = Math.ceil(CARPET.w / CELL);
   const ROWS = Math.ceil(CARPET.h / CELL);
   const N = COLS * ROWS;
@@ -691,9 +1587,9 @@
   const KIND_MOLD = 2;
   const KIND_INDEX = { mud: KIND_MUD, oil: KIND_OIL, mold: KIND_MOLD };
   const KIND_COLORS = [
-    [110, 90, 62], // 泥垢
-    [62, 50, 34],  // 油垢
-    [50, 88, 62]   // 霉斑
+    [92, 72, 46], // 泥垢
+    [50, 40, 26], // 油垢
+    [38, 76, 50]  // 霉斑
   ];
   const MATCH = {
     neutral: [1.0, 0.35, 0.4],
@@ -713,7 +1609,7 @@
 
   let insideCount = 0;
   (function buildMask() {
-    const radius = 26;
+    const radius = CARPET_RADIUS;
     const x = CARPET.x;
     const y = CARPET.y;
     const w = CARPET.w;
@@ -747,227 +1643,7 @@
   const dirtImage = dirtCtx.createImageData(COLS, ROWS);
   let dirtDirty = true;
 
-  let state = 'modal';
-  let levelIndex = 0;
-  let currentConfig = null;
-  let elapsed = 0;
-  let foamResidual = 0;
-  let foamSpots = [];
-  let particles = [];
-  let currentTool = 'brush';
-  let currentCleaner = 'neutral';
-  let pointer = { x: 400, y: 250, down: false, inside: false };
-  let lastTime = performance.now();
-  let muted = false;
-  let audioCtx = null;
-  let foamSpawnTimer = 0;
-  let sparkleTimer = 0;
-  let toastTimer = null;
-  let uiAccum = 0;
-  let tutorial = null;
-
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function applyCanvasSize() {
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  applyCanvasSize();
-
-  function roundRectPath(c, x, y, w, h, r) {
-    const rr = Math.min(r, w / 2, h / 2);
-    c.beginPath();
-    c.moveTo(x + rr, y);
-    c.lineTo(x + w - rr, y);
-    c.quadraticCurveTo(x + w, y, x + w, y + rr);
-    c.lineTo(x + w, y + h - rr);
-    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-    c.lineTo(x + rr, y + h);
-    c.quadraticCurveTo(x, y + h, x, y + h - rr);
-    c.lineTo(x, y + rr);
-    c.quadraticCurveTo(x, y, x + rr, y);
-    c.closePath();
-  }
-
-  function makeFoamSprite() {
-    const size = 96;
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const g = c.getContext('2d');
-    const bubbles = [
-      [48, 48, 26], [28, 36, 14], [68, 34, 12],
-      [62, 62, 16], [32, 64, 12], [48, 24, 9]
-    ];
-    for (const [cx, cy, r] of bubbles) {
-      const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
-      grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.9)');
-      grad.addColorStop(0.85, 'rgba(205, 228, 255, 0.65)');
-      grad.addColorStop(1, 'rgba(160, 200, 255, 0.1)');
-      g.fillStyle = grad;
-      g.beginPath();
-      g.arc(cx, cy, r, 0, TAU);
-      g.fill();
-    }
-    g.fillStyle = 'rgba(255, 255, 255, 0.95)';
-    for (const [cx, cy, r] of bubbles.slice(0, 4)) {
-      g.beginPath();
-      g.arc(cx - r * 0.35, cy - r * 0.35, r * 0.16, 0, TAU);
-      g.fill();
-    }
-    return c;
-  }
-
-  const foamSprite = makeFoamSprite();
-
-  function drawBackground(g) {
-    const base = g.createLinearGradient(0, 0, 0, H);
-    base.addColorStop(0, '#f8fafc');
-    base.addColorStop(1, '#e7edf5');
-    g.fillStyle = base;
-    g.fillRect(0, 0, W, H);
-
-    g.save();
-    g.strokeStyle = 'rgba(148, 163, 184, 0.11)';
-    g.lineWidth = 1;
-    g.beginPath();
-    for (let x = 0; x <= W; x += 80) {
-      g.moveTo(x + 0.5, 0);
-      g.lineTo(x + 0.5, H);
-    }
-    for (let y = 0; y <= H; y += 80) {
-      g.moveTo(0, y + 0.5);
-      g.lineTo(W, y + 0.5);
-    }
-    g.stroke();
-    g.restore();
-
-    const spot = g.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.42, 540);
-    spot.addColorStop(0, 'rgba(255, 255, 255, 0.62)');
-    spot.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    g.fillStyle = spot;
-    g.fillRect(0, 0, W, H);
-
-    const vig = g.createRadialGradient(W / 2, H / 2, 240, W / 2, H / 2, 640);
-    vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
-    vig.addColorStop(1, 'rgba(15, 23, 42, 0.08)');
-    g.fillStyle = vig;
-    g.fillRect(0, 0, W, H);
-  }
-
-  function drawCarpetStatic(g) {
-    const { x, y, w, h } = CARPET;
-
-    // 地毯两端的流苏
-    g.save();
-    g.strokeStyle = 'rgba(120, 92, 55, 0.55)';
-    g.lineWidth = 2;
-    g.lineCap = 'round';
-    for (let yy = y + 16; yy <= y + h - 12; yy += 9) {
-      const len = 8 + (Math.floor(yy) % 4);
-      g.beginPath();
-      g.moveTo(x, yy);
-      g.lineTo(x - len, yy + 1);
-      g.stroke();
-      g.beginPath();
-      g.moveTo(x + w, yy);
-      g.lineTo(x + w + len, yy + 1);
-      g.stroke();
-    }
-    g.restore();
-
-    // 地毯阴影
-    g.save();
-    g.shadowColor = 'rgba(15, 23, 42, 0.22)';
-    g.shadowBlur = 26;
-    g.shadowOffsetY = 12;
-    roundRectPath(g, x, y, w, h, 26);
-    g.fillStyle = '#d4bf9b';
-    g.fill();
-    g.restore();
-
-    // 地毯主体与织纹
-    g.save();
-    roundRectPath(g, x, y, w, h, 26);
-    g.clip();
-
-    const base = g.createLinearGradient(x, y, x + w, y + h);
-    base.addColorStop(0, '#e9d8ba');
-    base.addColorStop(0.5, '#d9c4a1');
-    base.addColorStop(1, '#cdb68f');
-    g.fillStyle = base;
-    g.fillRect(x, y, w, h);
-
-    g.strokeStyle = 'rgba(110, 80, 45, 0.07)';
-    g.lineWidth = 1;
-    g.beginPath();
-    for (let xx = x + 4; xx < x + w; xx += 10) {
-      g.moveTo(xx, y);
-      g.lineTo(xx, y + h);
-    }
-    for (let yy = y + 4; yy < y + h; yy += 8) {
-      g.moveTo(x, yy);
-      g.lineTo(x + w, yy);
-    }
-    g.stroke();
-
-    const lightFibers = new Path2D();
-    const darkFibers = new Path2D();
-    for (let yy = y + 5, row = 0; yy < y + h; yy += 7, row++) {
-      for (let xx = x + 5, col = 0; xx < x + w; xx += 9, col++) {
-        const j = ((row * 7 + col * 13) % 5) - 2;
-        const path = ((row + col) % 5 === 0) ? lightFibers : darkFibers;
-        path.moveTo(xx + j, yy);
-        path.lineTo(xx + j + 3, yy + 2);
-      }
-    }
-    g.lineWidth = 1;
-    g.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-    g.stroke(lightFibers);
-    g.strokeStyle = 'rgba(90, 65, 35, 0.07)';
-    g.stroke(darkFibers);
-
-    g.strokeStyle = 'rgba(110, 80, 45, 0.34)';
-    g.lineWidth = 5;
-    roundRectPath(g, x + 18, y + 18, w - 36, h - 36, 15);
-    g.stroke();
-    g.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-    g.lineWidth = 2;
-    roundRectPath(g, x + 26, y + 26, w - 52, h - 52, 11);
-    g.stroke();
-
-    const sheen = g.createRadialGradient(
-      x + w * 0.32, y + h * 0.25, 20,
-      x + w * 0.32, y + h * 0.25, w * 0.75
-    );
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
-    sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    g.fillStyle = sheen;
-    g.fillRect(x, y, w, h);
-    g.restore();
-
-    g.save();
-    roundRectPath(g, x, y, w, h, 26);
-    g.strokeStyle = 'rgba(90, 65, 35, 0.3)';
-    g.lineWidth = 3;
-    g.stroke();
-    g.restore();
-  }
-
-  function buildStaticLayer() {
-    const c = document.createElement('canvas');
-    c.width = Math.round(W * dpr);
-    c.height = Math.round(H * dpr);
-    const g = c.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawBackground(g);
-    drawCarpetStatic(g);
-    return c;
-  }
-
-  let backgroundLayer = buildStaticLayer();
-
+  // ---------- 音效 / 提示 / 弹窗 ----------
   function beep(freq = 600, dur = 0.07, type = 'sine') {
     if (muted) return;
     try {
@@ -998,7 +1674,7 @@
     toastTimer = setTimeout(() => toast.classList.remove('show'), 1500);
   }
 
-  function showModal(title, body, buttonText, onClick) {
+  function showModal(title, body, buttonText, onClick, secondaryText, secondaryOnClick) {
     modalTitle.textContent = title;
     modalBody.innerHTML = body || '';
     modalBtn.textContent = buttonText;
@@ -1006,6 +1682,17 @@
       hideModal();
       if (onClick) onClick();
     };
+    if (secondaryText) {
+      modalBtn2.textContent = secondaryText;
+      modalBtn2.classList.remove('hidden');
+      modalBtn2.onclick = () => {
+        hideModal();
+        if (secondaryOnClick) secondaryOnClick();
+      };
+    } else {
+      modalBtn2.classList.add('hidden');
+      modalBtn2.onclick = null;
+    }
     modal.classList.remove('hidden');
     modalBtn.focus({ preventScroll: true });
   }
@@ -1014,12 +1701,7 @@
     modal.classList.add('hidden');
   }
 
-  function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    if (s < 60) return `${s}s`;
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  }
-
+  // ---------- 污垢生成与渲染 ----------
   function buildDirtColors() {
     for (let i = 0; i < N; i++) {
       if (!mask[i]) {
@@ -1048,8 +1730,8 @@
       const k = KIND_INDEX[patch.kind];
       if (k === undefined) continue;
       for (let p = 0; p < patch.count; p++) {
-        const px = CARPET.x + 50 + Math.random() * (CARPET.w - 100);
-        const py = CARPET.y + 50 + Math.random() * (CARPET.h - 100);
+        const px = CARPET.x + 56 + Math.random() * (CARPET.w - 112);
+        const py = CARPET.y + 56 + Math.random() * (CARPET.h - 112);
         const rad = patch.radius[0] + Math.random() * (patch.radius[1] - patch.radius[0]);
         const c0 = Math.max(0, Math.floor((px - rad - CARPET.x) / CELL));
         const c1 = Math.min(COLS - 1, Math.floor((px + rad - CARPET.x) / CELL));
@@ -1098,6 +1780,7 @@
 
   function rebuildDirtLayer() {
     const data = dirtImage.data;
+    const fs = equippedFoamSkin();
     for (let i = 0; i < N; i++) {
       const o = i * 4;
       if (!mask[i]) {
@@ -1114,18 +1797,19 @@
       let b = 0;
       let a = 0;
       if (d > 0.003) {
-        const wet = 1 - 0.2 * soft[i];
+        const wet = 1 - 0.18 * soft[i];
         r = baseR[i] * wet;
         g = baseG[i] * wet;
         b = baseB[i] * wet;
-        a = d * 0.94;
+        // 高不透明度：大部分清洁进度都在“刮厚泥”，露出地毯时反差更强
+        a = Math.min(1, d * 1.1);
       }
       if (f > 0.003) {
-        const fa = Math.min(1, f * 0.9);
-        const tone = shade[i];
-        const fr = 230 + tone * 25;
-        const fg = 241 + tone * 14;
-        const fb = 255;
+        const fa = Math.min(1, f * 0.92);
+        const tone = shade[i] - 0.5;
+        const fr = Math.max(0, Math.min(255, fs.r + tone * 22));
+        const fg = Math.max(0, Math.min(255, fs.g + tone * 16));
+        const fb = Math.max(0, Math.min(255, fs.b + tone * 10));
         const outA = fa + a * (1 - fa);
         if (outA > 0.001) {
           const k = a * (1 - fa);
@@ -1144,8 +1828,14 @@
     dirtDirty = false;
   }
 
-  function setText(el, text) {
-    if (el.textContent !== text) el.textContent = text;
+  // ---------- 工具范围 / 消耗 / 升级效果 ----------
+  function brushRadius() { return 47 + 8 * save.upgrades.brushRange; }
+  function sprayRadius() { return 58 + 9 * save.upgrades.sprayRange; }
+  function waterRadius() { return 83 + 11 * save.upgrades.waterRange; }
+  function toolRadius(tool) {
+    if (tool === 'spray') return sprayRadius();
+    if (tool === 'water') return waterRadius();
+    return brushRadius();
   }
 
   function updateUI(clean) {
@@ -1155,13 +1845,24 @@
       clean = stats.clean;
       foamResidual = stats.foam;
     }
+    const cfg = currentConfig;
+    const timed = cfg.timeLimit > 0;
+    const remain = timed ? Math.max(0, cfg.timeLimit - elapsed) : elapsed;
 
-    setText(levelVal, currentConfig.label || '');
-    setText(timeVal, formatTime(elapsed));
-    setText(cleanVal, `${clean.toFixed(1)}% / ${currentConfig.target}%`);
+    setText(coinVal, String(Math.floor(save.coins)));
+    setText(levelVal, cfg.label || '');
+    setText(timeLabel, timed ? '限时' : '用时');
+    setText(timeVal, formatTime(remain));
+    timeVal.classList.toggle('warn', timed && remain <= 10 && state === 'playing');
+    setText(cleanVal, `${clean.toFixed(1)}% / ${cfg.target}%`);
     setText(foamVal, `${Math.floor(foamResidual)}%`);
+    setText(waterVal, String(Math.floor(save.stock.water)));
     setText(toolVal, toolNames[currentTool]);
     setText(cleanerVal, cleanerNames[currentCleaner]);
+
+    setText(btnNeutral, `中性(${Math.floor(save.stock.neutral)})`);
+    setText(btnDegreaser, `去油(${Math.floor(save.stock.degreaser)})`);
+    setText(btnMold, `除霉(${Math.floor(save.stock.mold)})`);
 
     cleanBar.style.width = `${Math.max(0, Math.min(100, clean))}%`;
     foamVal.classList.toggle('caution', foamResidual >= 60);
@@ -1197,8 +1898,8 @@
     setCoach(step.tool || null);
   }
 
-  function initLevel(index) {
-    const cfg = levelConfigs[index];
+  // ---------- 关卡启动 ----------
+  function startConfig(cfg) {
     currentConfig = cfg;
     elapsed = 0;
     foamResidual = 0;
@@ -1207,6 +1908,9 @@
     foamSpawnTimer = 0;
     sparkleTimer = 0;
     uiAccum = 0;
+    lastCleanMark = 0;
+    stockDirty = false;
+    saveAccum = 0;
     currentTool = 'brush';
     currentCleaner = 'neutral';
     if (cfg.tutorial) {
@@ -1225,21 +1929,49 @@
     cleanTarget.title = `目标清洁度 ${cfg.target}%`;
     updateGuide();
     updateUI(0);
+
     const meta = cfg.tutorial
       ? `目标清洁度 ${cfg.target}% · 跟着提示完成`
-      : `目标清洁度 ${cfg.target}% · 参考用时 ${formatTime(cfg.parTime)}`;
-    showModal(
-      cfg.name,
-      `<p class="modal-hint">${cfg.hint}</p><div class="modal-meta">${meta}</div>`,
-      cfg.tutorial ? '开始学习' : '开始清洗',
-      () => {
-        state = 'playing';
-        lastTime = performance.now();
-        beep(660);
-      }
-    );
+      : `目标清洁度 ${cfg.target}% · ${cfg.timeLimit ? `限时 ${cfg.timeLimit} 秒` : `参考用时 ${formatTime(cfg.parTime)}`}${cfg.endless ? ' · 金币按波结算' : ''}`;
+    const startText = cfg.tutorial ? '开始学习' : (cfg.endless ? '开始挑战' : '开始清洗');
+    const startAction = () => {
+      state = 'playing';
+      lastTime = performance.now();
+      beep(660);
+    };
+    const display = () => {
+      state = 'modal';
+      showModal(
+        cfg.name,
+        `<p class="modal-hint">${cfg.hint}</p><div class="modal-meta">${meta}</div>`,
+        startText,
+        startAction,
+        '关卡选择',
+        () => openPanel('levels', { onClose: () => display() })
+      );
+    };
+    display();
   }
 
+  function initLevel(index) {
+    mode = 'level';
+    levelIndex = index;
+    startConfig(mainLevels[index]);
+  }
+
+  function initTutorial(index) {
+    mode = 'tutorial';
+    tutorialIndex = index;
+    startConfig(tutorialConfigs[index]);
+  }
+
+  function initEndless(wave) {
+    mode = 'endless';
+    endlessWave = wave;
+    startConfig(makeEndlessConfig(wave));
+  }
+
+  // ---------- 教学推进 ----------
   function trackTutorial(dt) {
     if (!tutorial || tutorial.done) return;
     const step = tutorial.steps[tutorial.step];
@@ -1254,12 +1986,11 @@
 
   function advanceTutorial(stats) {
     if (!tutorial || tutorial.done) return;
-    const clean = stats.clean;
     let advanced = false;
     while (tutorial.step < tutorial.steps.length) {
       const step = tutorial.steps[tutorial.step];
       const timeOk = !step.needTime || tutorial.stepTime >= step.needTime;
-      const cleanOk = !step.needClean || clean >= currentConfig.target;
+      const cleanOk = !step.needClean || stats.clean >= currentConfig.target;
       const softOk = !step.needSoft || stats.soft >= step.needSoft;
       if (!timeOk || !cleanOk || !softOk) break;
       tutorial.step++;
@@ -1278,6 +2009,7 @@
     }
   }
 
+  // ---------- 粒子与反馈 ----------
   function addParticles(x, y, count, color, speed) {
     for (let i = 0; i < count; i++) {
       particles.push({
@@ -1355,44 +2087,72 @@
 
   function spawnCleanSparkles(radius) {
     sparkleTimer += 1;
-    if (sparkleTimer < 9) return;
+    if (sparkleTimer < 5) return;
     sparkleTimer = 0;
     const a = Math.random() * TAU;
     const d = Math.sqrt(Math.random()) * radius;
-    addSparkles(pointer.x + Math.cos(a) * d, pointer.y + Math.sin(a) * d, 2);
+    addSparkles(pointer.x + Math.cos(a) * d, pointer.y + Math.sin(a) * d, 3);
   }
 
+  function handleOutOfStock(kindName) {
+    pointer.down = false;
+    const pack = SUPPLY_PACKS[kindName].small;
+    const msg = `${SUPPLY_NAMES[kindName]}用完了。补一份${pack.label}（+${pack.add}，${pack.price} 金币）继续吧${save.coins < pack.price ? '；金币不足，也可以先用免费刷子' : ''}`;
+    stockDirty = false;
+    saveGame();
+    openPanel('shop', { tab: 'supplies', notice: msg, quickBuy: { kind: kindName } });
+  }
+
+  // ---------- 手动工具效果 ----------
   function applySpray(dt) {
     const cleaner = currentCleaner;
+    let effDt = dt;
+    if (!currentConfig.tutorial) {
+      const want = dt * SPRAY_USE_PER_SEC * Math.pow(0.85, save.upgrades.sprayEco);
+      const have = save.stock[cleaner];
+      if (have <= 0.0001) {
+        handleOutOfStock(cleaner);
+        return;
+      }
+      const used = Math.min(have, want);
+      save.stock[cleaner] = Math.max(0, have - used);
+      stockDirty = true;
+      effDt = want > 0 ? dt * (used / want) : 0;
+    }
     const match = MATCH[cleaner];
     const foamGain = cleaner === 'degreaser' ? 3.2 : (cleaner === 'mold' ? 2.7 : 2.4);
-    forCellsInRadius(pointer.x, pointer.y, 42, (i, w) => {
+    const softMul = 1 + 0.2 * save.upgrades.sprayPower;
+    const rad = sprayRadius();
+    forCellsInRadius(pointer.x, pointer.y, rad, (i, w) => {
       const s = soft[i];
       if (s < 1) {
-        const inc = dt * 8.0 * match[kind[i]] * w;
+        const inc = effDt * 8.0 * match[kind[i]] * w * softMul;
         soft[i] = s + inc > 1 ? 1 : s + inc;
       }
       const f = foam[i];
       if (f < 1) {
-        const inc = dt * foamGain * w;
+        const inc = effDt * foamGain * w;
         foam[i] = f + inc > 1 ? 1 : f + inc;
       }
     });
-    foamSpawnTimer += dt;
+    foamSpawnTimer += effDt;
     if (foamSpawnTimer > 0.055) {
       foamSpawnTimer = 0;
-      spawnFoamSpot(28, 6, 16, 0.5, 0.8);
+      spawnFoamSpot(rad * 0.66, 7, 18, 0.5, 0.8);
     }
     addParticles(pointer.x, pointer.y, 1, cleanerColors[cleaner], 20);
     dirtDirty = true;
   }
 
   function applyBrush(dt) {
+    const hardness = currentConfig.hardness || 1;
+    const power = (1 + 0.2 * save.upgrades.brushPower) / hardness;
+    const rad = brushRadius();
     let removed = false;
-    forCellsInRadius(pointer.x, pointer.y, 34, (i, w) => {
+    forCellsInRadius(pointer.x, pointer.y, rad, (i, w) => {
       const d = dirt[i];
       if (d > 0) {
-        const rate = 0.35 + 7.0 * soft[i];
+        const rate = (0.35 + 7.0 * soft[i]) * power;
         const nd = d - dt * rate * w;
         dirt[i] = nd > 0 ? nd : 0;
         removed = true;
@@ -1406,37 +2166,54 @@
     foamSpawnTimer += dt;
     if (foamSpawnTimer > 0.14) {
       foamSpawnTimer = 0;
-      spawnFoamSpot(24, 4, 10, 0.35, 0.62);
+      spawnFoamSpot(rad * 0.68, 5, 11, 0.35, 0.62);
     }
-    if (removed) spawnCleanSparkles(26);
-    addParticles(pointer.x, pointer.y, 1, 'rgba(255, 255, 255, 0.85)', 30);
+    if (removed) spawnCleanSparkles(rad * 0.75);
+    addParticles(pointer.x, pointer.y, 2, 'rgba(255, 255, 255, 0.88)', 32);
     dirtDirty = true;
   }
 
   function applyWater(dt) {
+    const rad = waterRadius();
+    let effDt = dt;
+    if (!currentConfig.tutorial) {
+      const want = dt * WATER_USE_PER_SEC * Math.pow(0.85, save.upgrades.waterEco);
+      const have = save.stock.water;
+      if (have <= 0.0001) {
+        handleOutOfStock('water');
+        return;
+      }
+      const used = Math.min(have, want);
+      save.stock.water = Math.max(0, have - used);
+      stockDirty = true;
+      effDt = want > 0 ? dt * (used / want) : 0;
+    }
+    const hardness = currentConfig.hardness || 1;
+    const power = (1 + 0.2 * save.upgrades.waterPower) / hardness;
+    const rinse = 5.0 * (1 + 0.25 * save.upgrades.rinsePower);
     let removed = false;
-    forCellsInRadius(pointer.x, pointer.y, 60, (i, w) => {
+    forCellsInRadius(pointer.x, pointer.y, rad, (i, w) => {
       const d = dirt[i];
       if (d > 0) {
-        const rate = 0.35 + 5.8 * soft[i];
-        const nd = d - dt * rate * w;
+        const rate = (0.35 + 5.8 * soft[i]) * power;
+        const nd = d - effDt * rate * w;
         dirt[i] = nd > 0 ? nd : 0;
         removed = true;
       }
       const f = foam[i];
       if (f > 0) {
-        const nf = f - dt * 5.0 * w;
+        const nf = f - effDt * rinse * w;
         foam[i] = nf > 0 ? nf : 0;
       }
     });
     for (let i = foamSpots.length - 1; i >= 0; i--) {
       const f = foamSpots[i];
-      if (Math.hypot(f.x - pointer.x, f.y - pointer.y) < 70) {
+      if (Math.hypot(f.x - pointer.x, f.y - pointer.y) < rad + 12) {
         foamSpots.splice(i, 1);
       }
     }
-    if (removed) spawnCleanSparkles(40);
-    addParticles(pointer.x, pointer.y, 2, 'rgba(120, 190, 255, 0.9)', 45);
+    if (removed) spawnCleanSparkles(rad * 0.7);
+    addParticles(pointer.x, pointer.y, 3, 'rgba(120, 190, 255, 0.9)', 48);
     dirtDirty = true;
   }
 
@@ -1468,6 +2245,36 @@
     });
   }
 
+  // ---------- 结算 ----------
+  function timeScoreFor(cfg, sec) {
+    const par = cfg.parTime || 60;
+    return Math.max(0, 100 - Math.max(0, sec - par) / par * 100);
+  }
+
+  function gradeForScore(score) {
+    if (score >= 90) return 'S';
+    if (score >= 80) return 'A';
+    if (score >= 70) return 'B';
+    return 'C';
+  }
+
+  function resultBody(grade, score, clean, foam, earned, endless, wave, isFirst, bonus) {
+    const rows = [];
+    if (endless) rows.push(['波次', `第 ${wave} 波`]);
+    rows.push(['评分', score]);
+    rows.push(['清洁度', `${clean.toFixed(1)}%`]);
+    rows.push(['用时', formatTime(elapsed)]);
+    rows.push(['泡沫残留', `${Math.floor(foam)}%`]);
+    rows.push(['金币奖励', `+${earned}`]);
+    const note = endless
+      ? '金币已入账，可以继续下一波或去商店补给'
+      : (isFirst ? `已入账 +${earned} 金币（含首通奖励 +${bonus || 0}）` : `重玩奖励按 60% 结算，已入账 +${earned} 金币`);
+    return `<div class="result">
+      <div class="grade grade-${grade}">${grade}</div>
+      <div class="result-list">${rows.map(([k, v]) => `<div class="result-row"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    </div><div class="modal-reward-note">${note}</div>`;
+  }
+
   function levelComplete() {
     state = 'levelComplete';
     pointer.down = false;
@@ -1479,61 +2286,121 @@
     const clean = stats.clean;
     updateUI(clean);
 
-    let body;
-    if (cfg.tutorial) {
-      body = `
-        <div class="result">
-          <div class="grade grade-A">✓</div>
-          <div class="result-list">
-            <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
-            <div class="result-row"><span>用时</span><b>${formatTime(elapsed)}</b></div>
-            <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
-          </div>
-        </div>`;
-    } else {
-      const timeScore = Math.max(0, 100 - Math.max(0, elapsed - cfg.parTime) / cfg.parTime * 100);
-      const foamScore = Math.max(0, 100 - foamResidual);
-      const score = Math.round(clean * 0.7 + timeScore * 0.15 + foamScore * 0.15);
-      let grade = 'C';
-      if (score >= 90) grade = 'S';
-      else if (score >= 80) grade = 'A';
-      else if (score >= 70) grade = 'B';
-      body = `
-        <div class="result">
-          <div class="grade grade-${grade}">${grade}</div>
-          <div class="result-list">
-            <div class="result-row"><span>评分</span><b>${score}</b></div>
-            <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
-            <div class="result-row"><span>用时</span><b>${formatTime(elapsed)}</b></div>
-            <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
-          </div>
-        </div>`;
+    if (mode === 'tutorial') {
+      markTutorialDone(cfg.id);
+      const body = `<div class="result">
+        <div class="grade grade-A">✓</div>
+        <div class="result-list">
+          <div class="result-row"><span>清洁度</span><b>${clean.toFixed(1)}%</b></div>
+          <div class="result-row"><span>用时</span><b>${formatTime(elapsed)}</b></div>
+          <div class="result-row"><span>泡沫残留</span><b>${Math.floor(foamResidual)}%</b></div>
+        </div>
+      </div>`;
+      const pending = firstTutorialPending();
+      const primaryText = pending >= 0 ? '下一关' : '进入正式关卡';
+      const primaryAction = pending >= 0 ? () => initTutorial(pending) : () => initLevel(firstMainUncleared());
+      const display = () => showModal('教学完成', body, primaryText, primaryAction, '关卡选择', () => openPanel('levels', { onClose: () => display() }));
+      display();
+      victoryChime();
+      return;
     }
 
-    if (levelIndex < levelConfigs.length - 1) {
-      const next = levelConfigs[levelIndex + 1];
-      const nextLabel = cfg.tutorial && !next.tutorial ? '进入正式关卡' : '下一关';
-      showModal(cfg.tutorial ? '教学完成' : `${cfg.label}完成`, body, nextLabel, () => {
-        levelIndex++;
-        initLevel(levelIndex);
-      });
-    } else {
-      showModal('全部通关', body, '重新开始', () => {
-        levelIndex = 0;
-        initLevel(0);
-      });
+    const timeScore = timeScoreFor(cfg, elapsed);
+    const foamScore = Math.max(0, 100 - foamResidual);
+    const score = Math.round(clean * 0.7 + timeScore * 0.15 + foamScore * 0.15);
+    const grade = gradeForScore(score);
+
+    if (mode === 'endless') {
+      const earned = (cfg.reward || 0) + Math.round(clean * 0.08 + timeScore * 0.08 + foamScore * 0.04);
+      save.coins += earned;
+      if (endlessWave > save.endlessBest) save.endlessBest = endlessWave;
+      saveGame();
+      updateUI(clean);
+      const body = resultBody(grade, score, clean, foamResidual, earned, true, endlessWave, false, 0);
+      const display = () => showModal(
+        `第 ${endlessWave} 波完成`,
+        body,
+        '下一波',
+        () => initEndless(endlessWave + 1),
+        '关卡选择',
+        () => openPanel('levels', { onClose: () => display() })
+      );
+      display();
+      victoryChime();
+      return;
     }
+
+    // 主线关卡
+    const isFirst = !save.cleared[levelIndex];
+    const baseReward = cfg.reward + Math.round(clean * 0.1 + timeScore * 0.08 + foamScore * 0.06);
+    const earned = Math.round(baseReward * (isFirst ? 1 : 0.6)) + (isFirst ? (cfg.firstClearBonus || 0) : 0);
+    save.coins += earned;
+    const prev = save.cleared[levelIndex];
+    if (!prev || score > prev.score) {
+      save.cleared[levelIndex] = {
+        grade,
+        score,
+        clean: Math.round(clean * 10) / 10,
+        time: Math.round(elapsed * 10) / 10
+      };
+    }
+    saveGame();
+    updateUI(clean);
+    const lastMain = levelIndex === mainLevels.length - 1;
+    const title = (isFirst && lastMain) ? '全部通关' : `${cfg.label}完成`;
+    let primaryText;
+    let primaryAction;
+    if (!lastMain) {
+      primaryText = '下一关';
+      primaryAction = () => initLevel(levelIndex + 1);
+    } else {
+      primaryText = '进入无尽挑战';
+      primaryAction = () => initEndless(1);
+    }
+    const body = resultBody(grade, score, clean, foamResidual, earned, false, 0, isFirst, cfg.firstClearBonus);
+    const display = () => showModal(title, body, primaryText, primaryAction, '关卡选择', () => openPanel('levels', { onClose: () => display() }));
+    display();
     victoryChime();
   }
 
+  function failLevel() {
+    state = 'failed';
+    pointer.down = false;
+    const cfg = currentConfig;
+    const stats = computeStats();
+    foamResidual = stats.foam;
+    updateUI(stats.clean);
+    saveGame();
+    const isEndless = mode === 'endless';
+    const title = isEndless ? '无尽挑战结束' : '时间到';
+    const body = isEndless
+      ? `<p class="modal-hint">止步第 ${endlessWave} 波，本次已入账的金币保留。</p><div class="modal-meta">最高纪录：第 ${save.endlessBest} 波</div>`
+      : `<p class="modal-hint">差一点点！清洁度 ${stats.clean.toFixed(1)}% / 目标 ${cfg.target}%。可以补货或升级工具后再来，失败不扣关卡进度。</p>`;
+    const primaryText = isEndless ? '重新挑战' : '再试一次';
+    const primaryAction = isEndless ? () => initEndless(1) : () => initLevel(levelIndex);
+    const display = () => showModal(title, body, primaryText, primaryAction, '关卡选择', () => openPanel('levels', { onClose: () => display() }));
+    display();
+    beep(220, 0.18, 'sawtooth');
+  }
+
+  // ---------- 暂停 / 面板 ----------
   function pauseGame() {
     if (state !== 'playing') return;
     state = 'paused';
     pointer.down = false;
-    showModal('已暂停', '<p class="modal-hint">当前关卡已暂停。</p>', '继续', () => {
-      state = 'playing';
-      lastTime = performance.now();
-    });
+    saveGame();
+    const display = () => showModal(
+      '已暂停',
+      '<p class="modal-hint">当前关卡已暂停。</p>',
+      '继续',
+      () => {
+        state = 'playing';
+        lastTime = performance.now();
+      },
+      '商店',
+      () => openPanel('shop', { tab: 'supplies', onClose: () => display() })
+    );
+    display();
   }
 
   function togglePause() {
@@ -1546,6 +2413,332 @@
     }
   }
 
+  function openPanel(view, opts) {
+    opts = opts || {};
+    if (state === 'playing') {
+      state = 'panel';
+      panelPausedGame = true;
+      pointer.down = false;
+      lastTime = performance.now();
+      saveGame();
+    } else {
+      panelPausedGame = false;
+    }
+    panelOnClose = opts.onClose || null;
+    panelView = view;
+    panelTab = opts.tab || (view === 'shop' ? 'supplies' : '');
+    panelNotice = opts.notice || '';
+    panelQuickBuy = opts.quickBuy || null;
+    renderPanel(true);
+    panel.classList.remove('hidden');
+    panelClose.focus({ preventScroll: true });
+  }
+
+  function closePanel() {
+    panel.classList.add('hidden');
+    panelQuickBuy = null;
+    const cb = panelOnClose;
+    panelOnClose = null;
+    if (panelPausedGame) {
+      panelPausedGame = false;
+      if (state === 'panel') state = 'playing';
+      lastTime = performance.now();
+    }
+    if (cb) cb();
+  }
+
+  function hidePanelForSelection() {
+    panel.classList.add('hidden');
+    panelQuickBuy = null;
+    panelOnClose = null;
+    panelPausedGame = false;
+  }
+
+  // ---------- 商店与关卡面板 ----------
+  function renderPanel(resetScroll) {
+    const oldScroll = panelBody.scrollTop;
+    panelTitle.textContent = panelView === 'shop' ? '商店' : '选择关卡';
+    panelWallet.textContent = `金币 ${Math.floor(save.coins)}`;
+    if (panelView === 'shop') {
+      const tabs = [['supplies', '补给'], ['upgrades', '工具升级'], ['skins', '装扮']];
+      panelTabs.innerHTML = tabs.map(([id, name]) => `<button class="tab-btn${panelTab === id ? ' active' : ''}" data-tab="${id}">${name}</button>`).join('');
+    } else {
+      panelTabs.innerHTML = '';
+    }
+    let html = '';
+    if (panelNotice) html += `<div class="panel-notice">${panelNotice}</div>`;
+    if (panelView === 'shop') {
+      if (panelTab === 'supplies' && panelQuickBuy) {
+        const pack = SUPPLY_PACKS[panelQuickBuy.kind].small;
+        const can = save.coins >= pack.price;
+        html += `<button class="buy-btn quick-buy" data-action="quick-buy" ${can ? '' : 'disabled'}>
+          <span>一键补购并继续：${SUPPLY_NAMES[panelQuickBuy.kind]} ${pack.label} +${pack.add}</span>
+          <span class="price">${pack.price} 金币</span>
+        </button>`;
+      }
+      if (panelTab === 'supplies') html += renderSupplies();
+      else if (panelTab === 'upgrades') html += renderUpgrades();
+      else html += renderSkins();
+    } else {
+      html += renderLevels();
+    }
+    panelBody.innerHTML = html;
+    panelBody.scrollTop = resetScroll ? 0 : oldScroll;
+  }
+
+  function renderSupplies() {
+    const cards = ['water', 'neutral', 'degreaser', 'mold'].map((kindName) => {
+      const packs = SUPPLY_PACKS[kindName];
+      const have = Math.floor(save.stock[kindName] || 0);
+      const buttons = ['small', 'large'].map((size) => {
+        const p = packs[size];
+        const can = save.coins >= p.price;
+        return `<button class="buy-btn" data-action="buy" data-kind="${kindName}" data-pack="${size}" ${can ? '' : 'disabled'}><span>${p.label} +${p.add}</span><span class="price">${p.price} 金币</span></button>`;
+      }).join('');
+      return `<div class="shop-card">
+        <h3><span class="dot" style="background:${SUPPLY_COLORS[kindName]}"></span>${SUPPLY_NAMES[kindName]}</h3>
+        <div class="sub">${SUPPLY_DESCS[kindName]}</div>
+        <div class="have">当前库存：${have} 单位</div>
+        <div class="packs">${buttons}</div>
+      </div>`;
+    }).join('');
+    return `<p class="panel-section-title">消耗补给 · 刷子永久免费；喷壶和水枪会按使用量消耗库存</p><div class="shop-grid">${cards}</div>`;
+  }
+
+  function renderUpgrades() {
+    const cards = UPGRADE_DEFS.map((def) => {
+      const lv = save.upgrades[def.id] || 0;
+      const maxed = lv >= def.max;
+      const cost = maxed ? 0 : def.costs[lv];
+      const can = !maxed && save.coins >= cost;
+      const pips = Array.from({ length: def.max }, (_, i) => `<span class="pip${i < lv ? ' on' : ''}"></span>`).join('');
+      return `<div class="upgrade-card">
+        <h3>${def.name}</h3>
+        <div class="pips">${pips}</div>
+        <div class="sub">${def.desc}</div>
+        <div class="action-row">
+          <span class="price">${maxed ? '已满级' : `${cost} 金币`}</span>
+          <button class="buy-btn" style="width:auto;min-width:92px" data-action="upgrade" data-upgrade="${def.id}" ${can ? '' : 'disabled'}>${maxed ? '已满级' : '升级'}</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `<p class="panel-section-title">手动工具升级 · 只增强手动清洁，没有任何自动清洁</p><div class="shop-grid">${cards}</div>`;
+  }
+
+  function renderSkins() {
+    const carpets = CARPET_SKINS.map((s) => {
+      const owned = save.ownedCarpet.includes(s.id);
+      const equipped = save.carpet === s.id;
+      const previewStyle = `background: linear-gradient(135deg, ${s.colors.top}, ${s.colors.mid} 55%, ${s.colors.bottom})`;
+      let btn;
+      if (equipped) btn = '<button class="buy-btn" disabled>使用中</button>';
+      else if (owned) btn = `<button class="buy-btn" data-action="equip-skin" data-skin-type="carpet" data-skin-id="${s.id}"><span>使用</span><span class="price">已拥有</span></button>`;
+      else btn = `<button class="buy-btn" data-action="buy-skin" data-skin-type="carpet" data-skin-id="${s.id}" ${save.coins >= s.price ? '' : 'disabled'}><span>购买</span><span class="price">${s.price} 金币</span></button>`;
+      return `<div class="shop-card skin-card">
+        <h3>${s.name}</h3>
+        <div class="preview" style="${previewStyle}"></div>
+        <div class="sub">干净地毯的颜色与织纹</div>
+        ${btn}
+      </div>`;
+    }).join('');
+    const foams = FOAM_SKINS.map((s) => {
+      const owned = save.ownedFoam.includes(s.id);
+      const equipped = save.foam === s.id;
+      const rgb = `rgb(${s.r}, ${s.g}, ${s.b})`;
+      let btn;
+      if (equipped) btn = '<button class="buy-btn" disabled>使用中</button>';
+      else if (owned) btn = `<button class="buy-btn" data-action="equip-skin" data-skin-type="foam" data-skin-id="${s.id}"><span>使用</span><span class="price">已拥有</span></button>`;
+      else btn = `<button class="buy-btn" data-action="buy-skin" data-skin-type="foam" data-skin-id="${s.id}" ${save.coins >= s.price ? '' : 'disabled'}><span>购买</span><span class="price">${s.price} 金币</span></button>`;
+      return `<div class="shop-card skin-card">
+        <h3>${s.name}</h3>
+        <div class="preview foam"><span class="foam-dot" style="background:${rgb}"></span></div>
+        <div class="sub">喷出来的泡沫颜色</div>
+        ${btn}
+      </div>`;
+    }).join('');
+    return `<p class="panel-section-title">地毯皮肤</p><div class="shop-grid">${carpets}</div>
+      <p class="panel-section-title" style="margin-top:18px">泡沫颜色</p><div class="shop-grid">${foams}</div>`;
+  }
+
+  function renderLevels() {
+    const cards = mainLevels.map((cfg, i) => {
+      const unlocked = isLevelUnlocked(i);
+      const rec = save.cleared[i];
+      const shortName = cfg.name.split(' · ')[1] || cfg.name;
+      const tags = `<span class="tag">目标 ${cfg.target}%</span>` +
+        (cfg.timeLimit ? `<span class="tag timed">限时 ${cfg.timeLimit}s</span>` : '<span class="tag">不限时</span>') +
+        `<span class="tag coin">基础奖励 ${cfg.reward}</span>`;
+      return `<button class="level-card ${unlocked ? '' : 'locked'} ${rec ? 'cleared' : ''}" data-action="level" data-level="${i}" ${unlocked ? '' : 'disabled'}>
+        <div class="lv-top">
+          <span class="lv-label">${cfg.label}</span>
+          ${rec ? `<span class="grade-chip">${rec.grade}</span>` : `<span class="lv-label">${unlocked ? '未通关' : '未解锁'}</span>`}
+        </div>
+        <div class="lv-name">${shortName}</div>
+        <div class="lv-meta">${tags}</div>
+        ${unlocked ? '' : '<div class="sub" style="font-size:12px;color:#94a3b8">先通关上一关</div>'}
+      </button>`;
+    }).join('');
+    const endlessUnlocked = isEndlessUnlocked();
+    const endlessCard = `<button class="level-card endless ${endlessUnlocked ? '' : 'locked'}" data-action="endless" ${endlessUnlocked ? '' : 'disabled'}>
+      <div class="lv-top">
+        <span class="lv-label">无尽挑战</span>
+        ${save.endlessBest > 0 ? `<span class="grade-chip" style="color:#6d28d9">最高 ${save.endlessBest} 波</span>` : ''}
+      </div>
+      <div class="lv-name">一波比一波难，金币按波结算</div>
+      <div class="lv-meta">${endlessUnlocked ? '<span class="tag timed">限时递减</span><span class="tag coin">可反复刷金币</span>' : '<span class="tag">通关第 3 关后解锁</span>'}</div>
+    </button>`;
+    return `<p class="panel-section-title">主线关卡 · 4 个房间主题，共 12 关</p>
+      <div class="level-grid">${cards}${endlessCard}</div>
+      <div class="panel-foot"><button class="danger-link" data-action="reset">重置存档</button></div>`;
+  }
+
+  function buyPack(kindName, size) {
+    const pack = SUPPLY_PACKS[kindName] && SUPPLY_PACKS[kindName][size];
+    if (!pack) return;
+    panelQuickBuy = null;
+    if (save.coins < pack.price) {
+      panelNotice = '金币不足，先去通关或重玩关卡赚点金币吧。';
+      renderPanel(false);
+      return;
+    }
+    save.coins -= pack.price;
+    save.stock[kindName] = (save.stock[kindName] || 0) + pack.add;
+    panelNotice = `已购买${pack.label}：${SUPPLY_NAMES[kindName]} +${pack.add}，当前库存 ${Math.floor(save.stock[kindName])}。`;
+    saveGame();
+    updateUI();
+    renderPanel(false);
+  }
+
+  function quickBuyAndResume() {
+    if (!panelQuickBuy) return;
+    const kindName = panelQuickBuy.kind;
+    const pack = SUPPLY_PACKS[kindName].small;
+    if (save.coins < pack.price) {
+      panelNotice = '金币不足，可以先关闭商店用免费刷子继续。';
+      renderPanel(false);
+      return;
+    }
+    save.coins -= pack.price;
+    save.stock[kindName] = (save.stock[kindName] || 0) + pack.add;
+    panelQuickBuy = null;
+    saveGame();
+    updateUI();
+    closePanel();
+  }
+
+  function buyUpgrade(id) {
+    const def = UPGRADE_MAP[id];
+    if (!def) return;
+    const lv = save.upgrades[id] || 0;
+    if (lv >= def.max) return;
+    const cost = def.costs[lv];
+    if (save.coins < cost) {
+      panelNotice = '金币不足，暂时买不起这个升级。';
+      renderPanel(false);
+      return;
+    }
+    save.coins -= cost;
+    save.upgrades[id] = lv + 1;
+    panelNotice = `已升级「${def.name}」到 Lv.${lv + 1}。`;
+    saveGame();
+    updateUI();
+    renderPanel(false);
+  }
+
+  function applySkinEquip(type, id) {
+    if (type === 'carpet') {
+      save.carpet = id;
+      backgroundLayer = buildStaticLayer();
+    } else if (type === 'foam') {
+      save.foam = id;
+    }
+    dirtDirty = true;
+  }
+
+  function buySkin(type, id) {
+    const list = type === 'carpet' ? CARPET_SKINS : FOAM_SKINS;
+    const sk = list.find((s) => s.id === id);
+    if (!sk) return;
+    const ownedKey = type === 'carpet' ? 'ownedCarpet' : 'ownedFoam';
+    if (save[ownedKey].includes(id)) return;
+    if (save.coins < sk.price) {
+      panelNotice = '金币不足，先去赚点金币吧。';
+      renderPanel(false);
+      return;
+    }
+    save.coins -= sk.price;
+    save[ownedKey].push(id);
+    applySkinEquip(type, id);
+    panelNotice = `已购买并换上「${sk.name}」。`;
+    saveGame();
+    updateUI();
+    renderPanel(false);
+  }
+
+  function equipSkin(type, id) {
+    const ownedKey = type === 'carpet' ? 'ownedCarpet' : 'ownedFoam';
+    if (!save[ownedKey].includes(id)) return;
+    applySkinEquip(type, id);
+    const list = type === 'carpet' ? CARPET_SKINS : FOAM_SKINS;
+    const sk = list.find((s) => s.id === id);
+    panelNotice = `已换上「${sk ? sk.name : id}」。`;
+    saveGame();
+    updateUI();
+    renderPanel(false);
+  }
+
+  function startLevelFromPanel(index) {
+    if (!isLevelUnlocked(index)) return;
+    hidePanelForSelection();
+    initLevel(index);
+  }
+
+  function startEndlessFromPanel() {
+    if (!isEndlessUnlocked()) return;
+    hidePanelForSelection();
+    initEndless(1);
+  }
+
+  function resetSaveConfirm() {
+    if (!window.confirm('确定要清空金币、库存、升级、皮肤和关卡进度吗？教学也会重新出现。')) return;
+    try {
+      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem(TUTORIAL_STORAGE_KEY);
+    } catch (e) {
+      // 忽略
+    }
+    location.reload();
+  }
+
+  panelTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    panelTab = btn.dataset.tab;
+    panelNotice = '';
+    panelQuickBuy = null;
+    renderPanel(true);
+  });
+
+  panelBody.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    if (action === 'buy') buyPack(el.dataset.kind, el.dataset.pack);
+    else if (action === 'quick-buy') quickBuyAndResume();
+    else if (action === 'upgrade') buyUpgrade(el.dataset.upgrade);
+    else if (action === 'buy-skin') buySkin(el.dataset.skinType, el.dataset.skinId);
+    else if (action === 'equip-skin') equipSkin(el.dataset.skinType, el.dataset.skinId);
+    else if (action === 'level') startLevelFromPanel(Number(el.dataset.level));
+    else if (action === 'endless') startEndlessFromPanel();
+    else if (action === 'reset') resetSaveConfirm();
+  });
+
+  panelClose.addEventListener('click', closePanel);
+  panel.addEventListener('click', (e) => {
+    if (e.target === panel) closePanel();
+  });
+
+  // ---------- 主循环 ----------
   function update(dt) {
     if (state !== 'playing') {
       updateParticles(dt);
@@ -1556,6 +2749,7 @@
 
     if (pointer.down && pointer.inside) {
       applyTool(dt);
+      if (state !== 'playing') return;
     }
 
     updateParticles(dt);
@@ -1564,9 +2758,31 @@
     foamResidual = stats.foam;
     if (tutorial) advanceTutorial(stats);
 
+    const mark = Math.floor(stats.clean / 10);
+    if (mark > lastCleanMark) {
+      lastCleanMark = mark;
+      if (pointer.inside) addSparkles(pointer.x + (Math.random() - 0.5) * 40, pointer.y + (Math.random() - 0.5) * 40, 8);
+    }
+
     if (stats.clean >= currentConfig.target && (!tutorial || tutorial.done)) {
       levelComplete();
       return;
+    }
+
+    const cfg = currentConfig;
+    if (cfg.timeLimit && elapsed >= cfg.timeLimit) {
+      elapsed = cfg.timeLimit;
+      failLevel();
+      return;
+    }
+
+    if (stockDirty) {
+      saveAccum += dt;
+      if (saveAccum >= 1.5) {
+        saveAccum = 0;
+        stockDirty = false;
+        saveGame();
+      }
     }
 
     uiAccum += dt;
@@ -1596,7 +2812,7 @@
 
   function drawSurface() {
     ctx.save();
-    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, 26);
+    roundRectPath(ctx, CARPET.x, CARPET.y, CARPET.w, CARPET.h, CARPET_RADIUS);
     ctx.clip();
 
     if (dirtDirty) rebuildDirtLayer();
@@ -1630,15 +2846,10 @@
   function drawPointer() {
     if (!pointer.inside || state !== 'playing') return;
 
-    let radius = 34;
+    const radius = toolRadius(currentTool);
     let color = 'rgba(255, 255, 255, 0.95)';
-    if (currentTool === 'water') {
-      radius = 60;
-      color = 'rgba(56, 189, 248, 0.95)';
-    } else if (currentTool === 'spray') {
-      radius = 42;
-      color = cleanerColors[currentCleaner];
-    }
+    if (currentTool === 'water') color = 'rgba(56, 189, 248, 0.95)';
+    else if (currentTool === 'spray') color = cleanerColors[currentCleaner];
 
     ctx.save();
     ctx.globalAlpha = 0.16;
@@ -1674,6 +2885,7 @@
     requestAnimationFrame(loop);
   }
 
+  // ---------- 指针 ----------
   function getPointerPos(e) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -1746,8 +2958,12 @@
   btnPause.addEventListener('click', togglePause);
   btnRestart.addEventListener('click', () => {
     beep(400);
-    initLevel(levelIndex);
+    if (mode === 'tutorial') initTutorial(tutorialIndex);
+    else if (mode === 'endless') initEndless(endlessWave);
+    else initLevel(levelIndex);
   });
+  btnShop.addEventListener('click', () => openPanel('shop', { tab: 'supplies' }));
+  btnLevels.addEventListener('click', () => openPanel('levels'));
   btnMute.addEventListener('click', () => {
     muted = !muted;
     btnMute.textContent = muted ? '声音:关' : '声音:开';
@@ -1755,6 +2971,10 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    if (!panel.classList.contains('hidden')) {
+      if (e.key === 'Escape') closePanel();
+      return;
+    }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();
     if (key === '1') setTool('brush');
@@ -1779,7 +2999,23 @@
     backgroundLayer = buildStaticLayer();
   });
 
-  initLevel(0);
+  window.addEventListener('pagehide', () => {
+    if (stockDirty) {
+      stockDirty = false;
+      saveGame();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && stockDirty) {
+      stockDirty = false;
+      saveGame();
+    }
+  });
+
+  // ---------- 启动 ----------
+  const pendingTutorial = firstTutorialPending();
+  if (pendingTutorial >= 0) initTutorial(pendingTutorial);
+  else initLevel(firstMainUncleared());
   requestAnimationFrame(loop);
 })();
 </script>
