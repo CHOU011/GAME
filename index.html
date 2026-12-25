@@ -844,7 +844,7 @@
       <div class="stat stat-coin"><span class="label">金币</span><span class="value" id="coinVal">60</span></div>
       <div class="stat"><span class="label" id="timeLabel">用时</span><span class="value" id="timeVal">0s</span></div>
       <div class="stat"><span class="label">泡沫残留</span><span class="value" id="foamVal">0%</span></div>
-      <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">500</span></div>
+      <div class="stat"><span class="label">水量</span><span class="value" id="waterVal">∞</span></div>
       <div class="stat"><span class="label">工具</span><span class="value" id="toolVal">刷子</span></div>
       <div class="stat"><span class="label">清洗剂</span><span class="value" id="cleanerVal">中性清洁剂</span></div>
     </div>
@@ -893,7 +893,7 @@
         <button id="btnMute" class="control" aria-pressed="false">声音:开</button>
       </div>
     </div>
-    <div class="hint">按住画布拖动清洗 · 刷子免费，清洁剂和水需用金币在商店补给 · 1 / 2 / 3 工具 · Q / W / E 清洁剂 · 空格暂停</div>
+    <div class="hint">按住画布拖动清洗 · 刷子免费，清水不限量，清洁剂需用金币在商店补给 · 1 / 2 / 3 工具 · Q / W / E 清洁剂 · 空格暂停</div>
   </section>
 </div>
 
@@ -939,7 +939,6 @@
   const SAVE_KEY = 'carpet-cleaning-save-v2';
   const TUTORIAL_STORAGE_KEY = 'carpet-cleaning-tutorials-v1';
   const SPRAY_USE_PER_SEC = 6;
-  const WATER_USE_PER_SEC = 10;
 
   const levelVal = document.getElementById('levelVal');
   const coinVal = document.getElementById('coinVal');
@@ -1059,22 +1058,19 @@
     { id: 'sprayEco', name: '省料喷头', desc: '喷壶清洁剂消耗 -15% / 级', max: 3, costs: [55, 110, 180] },
     { id: 'waterPower', name: '水枪水压', desc: '高压水枪去污速度 +20% / 级', max: 4, costs: [45, 90, 150, 230] },
     { id: 'waterRange', name: '水枪范围', desc: '高压水枪覆盖范围 +11px / 级', max: 3, costs: [55, 110, 180] },
-    { id: 'waterEco', name: '节水阀门', desc: '高压水枪耗水量 -15% / 级', max: 3, costs: [55, 110, 180] },
     { id: 'rinsePower', name: '泡沫冲洗', desc: '水枪冲掉泡沫速度 +25% / 级', max: 3, costs: [35, 70, 120] }
   ];
   const UPGRADE_MAP = Object.fromEntries(UPGRADE_DEFS.map((d) => [d.id, d]));
 
   // ---------- 消耗补给 ----------
-  const SUPPLY_NAMES = { neutral: '中性清洁剂', degreaser: '去油清洁剂', mold: '除霉清洁剂', water: '清水' };
-  const SUPPLY_COLORS = { neutral: '#4ade80', degreaser: '#fbbf24', mold: '#2dd4bf', water: '#60a5fa' };
+  const SUPPLY_NAMES = { neutral: '中性清洁剂', degreaser: '去油清洁剂', mold: '除霉清洁剂' };
+  const SUPPLY_COLORS = { neutral: '#4ade80', degreaser: '#fbbf24', mold: '#2dd4bf' };
   const SUPPLY_DESCS = {
     neutral: '对付普通泥垢与灰尘，喷壶默认清洁剂。',
     degreaser: '对付深色油垢，软化更快，单价稍高。',
-    mold: '对付绿色霉斑，软化更快，单价稍高。',
-    water: '高压水枪专用；喷壶不需要水。'
+    mold: '对付绿色霉斑，软化更快，单价稍高。'
   };
   const SUPPLY_PACKS = {
-    water: { small: { label: '小桶', add: 300, price: 12 }, large: { label: '大桶', add: 1000, price: 34 } },
     neutral: { small: { label: '小瓶', add: 80, price: 14 }, large: { label: '大瓶', add: 240, price: 36 } },
     degreaser: { small: { label: '小瓶', add: 80, price: 20 }, large: { label: '大瓶', add: 240, price: 54 } },
     mold: { small: { label: '小瓶', add: 80, price: 22 }, large: { label: '大瓶', add: 240, price: 60 } }
@@ -1089,7 +1085,7 @@
       name: '教学 1 · 喷一喷，刷一刷',
       target: 8,
       parTime: 35,
-      hint: '污渍喷湿软化后，刷起来会轻松很多。教学关卡不消耗清洁剂和水。',
+      hint: '污渍喷湿软化后，刷起来会轻松很多。教学关卡不消耗清洁剂。',
       dirt: { patches: [] },
       steps: [
         { tool: 'spray', needTime: 0.5, needSoft: 0.12, prompt: '按住画布拖动，用喷壶把一大片污渍喷湿' },
@@ -1118,7 +1114,7 @@
     {
       label: '第 1 关', name: '第 1 关 · 客厅泥泞', target: 85, parTime: 35, timeLimit: 0,
       hardness: 1, reward: 40, firstClearBonus: 20,
-      hint: '整块地毯都蒙上了厚泥垢。喷壶喷湿软化后再刷洗；刷子免费，清洁剂和水会消耗库存。',
+      hint: '整块地毯都蒙上了厚泥垢。喷壶喷湿软化后再刷洗；刷子免费、清水不限量，清洁剂会消耗库存。',
       dirt: { patches: [] }
     },
     {
@@ -1172,7 +1168,7 @@
     {
       label: '第 10 关', name: '第 10 关 · 全屋大扫除', target: 94, parTime: 66, timeLimit: 110,
       hardness: 1.74, reward: 105, firstClearBonus: 40,
-      hint: '全屋最脏的地方都在这里了。备足清洁剂和清水，再开始限时挑战。',
+      hint: '全屋最脏的地方都在这里了。清水不限量，备足清洁剂再开始限时挑战。',
       dirt: { patches: [{ kind: 'oil', count: 12, radius: [36, 70] }, { kind: 'mold', count: 16, radius: [32, 66] }] }
     },
     {
@@ -1217,8 +1213,8 @@
   function makeDefaultSave() {
     return {
       coins: 60,
-      stock: { neutral: 120, degreaser: 40, mold: 20, water: 500 },
-      upgrades: { brushPower: 0, brushRange: 0, sprayPower: 0, sprayRange: 0, sprayEco: 0, waterPower: 0, waterRange: 0, waterEco: 0, rinsePower: 0 },
+      stock: { neutral: 120, degreaser: 40, mold: 20 },
+      upgrades: { brushPower: 0, brushRange: 0, sprayPower: 0, sprayRange: 0, sprayEco: 0, waterPower: 0, waterRange: 0, rinsePower: 0 },
       ownedCarpet: ['sand'],
       carpet: 'sand',
       ownedFoam: ['milk'],
@@ -1856,7 +1852,7 @@
     timeVal.classList.toggle('warn', timed && remain <= 10 && state === 'playing');
     setText(cleanVal, `${clean.toFixed(1)}% / ${cfg.target}%`);
     setText(foamVal, `${Math.floor(foamResidual)}%`);
-    setText(waterVal, String(Math.floor(save.stock.water)));
+    setText(waterVal, '∞');
     setText(toolVal, toolNames[currentTool]);
     setText(cleanerVal, cleanerNames[currentCleaner]);
 
@@ -2175,19 +2171,6 @@
 
   function applyWater(dt) {
     const rad = waterRadius();
-    let effDt = dt;
-    if (!currentConfig.tutorial) {
-      const want = dt * WATER_USE_PER_SEC * Math.pow(0.85, save.upgrades.waterEco);
-      const have = save.stock.water;
-      if (have <= 0.0001) {
-        handleOutOfStock('water');
-        return;
-      }
-      const used = Math.min(have, want);
-      save.stock.water = Math.max(0, have - used);
-      stockDirty = true;
-      effDt = want > 0 ? dt * (used / want) : 0;
-    }
     const hardness = currentConfig.hardness || 1;
     const power = (1 + 0.2 * save.upgrades.waterPower) / hardness;
     const rinse = 5.0 * (1 + 0.25 * save.upgrades.rinsePower);
@@ -2196,13 +2179,13 @@
       const d = dirt[i];
       if (d > 0) {
         const rate = (0.35 + 5.8 * soft[i]) * power;
-        const nd = d - effDt * rate * w;
+        const nd = d - dt * rate * w;
         dirt[i] = nd > 0 ? nd : 0;
         removed = true;
       }
       const f = foam[i];
       if (f > 0) {
-        const nf = f - effDt * rinse * w;
+        const nf = f - dt * rinse * w;
         foam[i] = nf > 0 ? nf : 0;
       }
     });
@@ -2487,7 +2470,7 @@
   }
 
   function renderSupplies() {
-    const cards = ['water', 'neutral', 'degreaser', 'mold'].map((kindName) => {
+    const cards = ['neutral', 'degreaser', 'mold'].map((kindName) => {
       const packs = SUPPLY_PACKS[kindName];
       const have = Math.floor(save.stock[kindName] || 0);
       const buttons = ['small', 'large'].map((size) => {
@@ -2502,7 +2485,7 @@
         <div class="packs">${buttons}</div>
       </div>`;
     }).join('');
-    return `<p class="panel-section-title">消耗补给 · 刷子永久免费；喷壶和水枪会按使用量消耗库存</p><div class="shop-grid">${cards}</div>`;
+    return `<p class="panel-section-title">消耗补给 · 刷子永久免费，清水不限量；喷壶按使用量消耗清洁剂库存</p><div class="shop-grid">${cards}</div>`;
   }
 
   function renderUpgrades() {
